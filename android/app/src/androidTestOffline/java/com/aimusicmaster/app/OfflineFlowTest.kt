@@ -50,8 +50,26 @@ class OfflineFlowTest {
 
     private val ctx get() = InstrumentationRegistry.getInstrumentation().targetContext
     private fun s(id: Int, vararg args: Any): String = if (args.isEmpty()) ctx.getString(id) else ctx.getString(id, *args)
-    private fun waitText(text: String, timeoutMs: Long = 30_000) =
-        rule.waitUntilAtLeastOneExists(hasText(text, substring = true), timeoutMs)
+    /**
+     * Polls for a text. On Android 16 the test framework sometimes trips over "multithreaded access to
+     * SnapshotStateObserver" while the screen updates many times a second (live AI text): that read is retried.
+     */
+    private fun waitText(text: String, timeoutMs: Long = 30_000) = waitFor(hasText(text, substring = true), timeoutMs)
+
+    private fun waitFor(matcher: androidx.compose.ui.test.SemanticsMatcher, timeoutMs: Long) {
+        val end = System.currentTimeMillis() + timeoutMs
+        while (true) {
+            val found = try {
+                rule.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty()
+            } catch (e: RuntimeException) {
+                Log.w("OfflineTest", "semantics read retried: ${e.message?.take(120)}")
+                false
+            }
+            if (found) return
+            if (System.currentTimeMillis() > end) throw AssertionError("not found in ${timeoutMs / 1000}s: ${matcher.description}")
+            Thread.sleep(500)
+        }
+    }
 
     private fun tap(text: String) {
         var last: Throwable? = null
@@ -125,7 +143,7 @@ class OfflineFlowTest {
         Espresso.closeSoftKeyboard()
         val t0 = System.currentTimeMillis()
         tap(s(R.string.create_prompt))
-        rule.waitUntilAtLeastOneExists(hasTestTag("live_ai_text"), 180_000)
+        waitFor(hasTestTag("live_ai_text"), 180_000)
         report("assistant", "live text visible after ${(System.currentTimeMillis() - t0) / 1000}s")
         waitText(s(R.string.music_style), 900_000)
         report("assistant", "draft ready in ${(System.currentTimeMillis() - t0) / 1000}s, engine=${app.local.writer.lastEngine}")
