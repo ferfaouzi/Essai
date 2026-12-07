@@ -207,8 +207,11 @@ class LocalEngine(private val context: Context, baseHttp: OkHttpClient) {
                     key = if (s.key.isBlank() || s.key == "auto") ss.key else s.key,
                 ))
             }
-            styleExtra = draft.musicStyle
-            promptExtra = draft.generationPrompt
+            // The offline writer builds these from the same settings: adding them again would only repeat them.
+            if (!offline) {
+                styleExtra = draft.musicStyle
+                promptExtra = draft.generationPrompt
+            }
             progress(jobId, 0.12)
         }
         if (title.isBlank()) title = g.description.take(60).ifBlank { "Untitled" }
