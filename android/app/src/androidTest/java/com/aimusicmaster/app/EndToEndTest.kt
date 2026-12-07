@@ -13,7 +13,11 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.aimusicmaster.app.ui.MainActivity
+import kotlinx.coroutines.runBlocking
 import org.junit.Rule
+import org.junit.rules.RuleChain
+import org.junit.rules.TestRule
+import org.junit.runners.model.Statement
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -25,8 +29,20 @@ import org.junit.runner.RunWith
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
 class EndToEndTest {
-    @get:Rule
+    /** Every test starts logged out, whatever the previous test left behind. */
+    private val logout = TestRule { base, _ ->
+        object : Statement() {
+            override fun evaluate() {
+                runBlocking { App.instance.session.logout() }
+                base.evaluate()
+            }
+        }
+    }
+
     val rule = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule
+    val chain: RuleChain = RuleChain.outerRule(logout).around(rule)
 
     private fun s(id: Int) = InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
 
