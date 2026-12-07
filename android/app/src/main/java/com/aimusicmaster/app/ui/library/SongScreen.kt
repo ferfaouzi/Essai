@@ -81,6 +81,7 @@ import com.aimusicmaster.app.ui.theme.TextDim
 import com.aimusicmaster.app.util.Share
 import com.aimusicmaster.app.util.formatDuration
 import com.aimusicmaster.app.work.DownloadWorker
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -95,7 +96,8 @@ fun SongScreen(
 ) {
     val repo = App.instance.repo
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+    // Main dispatcher: navigation and the media controller must be called on the main thread.
+    val scope = rememberCoroutineScope { Dispatchers.Main }
     val askNotifications = rememberNotificationPermission()
     val jobs by tracker.jobs.collectAsState()
     var song by remember(songId) { mutableStateOf<SongDto?>(null) }

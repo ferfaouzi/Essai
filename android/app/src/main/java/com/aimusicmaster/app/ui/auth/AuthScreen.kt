@@ -45,6 +45,7 @@ import com.aimusicmaster.app.ui.components.uiLang
 import com.aimusicmaster.app.ui.theme.Gold
 import com.aimusicmaster.app.ui.theme.HeroGradient
 import com.aimusicmaster.app.ui.theme.TextDim
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 fun setAppLanguage(tag: String) {
@@ -64,7 +65,8 @@ fun LanguageChips() {
 @Composable
 fun AuthScreen(onLoggedIn: () -> Unit) {
     val app = App.instance
-    val scope = rememberCoroutineScope()
+    // Main dispatcher: navigation and the media controller must be called on the main thread.
+    val scope = rememberCoroutineScope { Dispatchers.Main }
     val lang = uiLang()
     val serverUrl by app.session.serverUrl.collectAsState()
     var register by rememberSaveable { mutableStateOf(false) }

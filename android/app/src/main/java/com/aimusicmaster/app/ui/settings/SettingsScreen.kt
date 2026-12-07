@@ -40,12 +40,14 @@ import com.aimusicmaster.app.ui.theme.ErrorRed
 import com.aimusicmaster.app.ui.theme.Gold
 import com.aimusicmaster.app.ui.theme.HeroGradient
 import com.aimusicmaster.app.ui.theme.TextDim
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(onLoggedOut: () -> Unit) {
     val app = App.instance
-    val scope = rememberCoroutineScope()
+    // Main dispatcher: navigation and the media controller must be called on the main thread.
+    val scope = rememberCoroutineScope { Dispatchers.Main }
     val email by app.session.email.collectAsState()
     val serverUrl by app.session.serverUrl.collectAsState()
     var server by remember(serverUrl) { mutableStateOf(serverUrl) }

@@ -69,6 +69,8 @@ import com.aimusicmaster.app.ui.theme.Purple
 import com.aimusicmaster.app.ui.theme.Surface1
 import com.aimusicmaster.app.ui.theme.Surface2
 import com.aimusicmaster.app.ui.theme.TextDim
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 object Routes {
     const val AUTH = "auth"
@@ -108,7 +110,7 @@ fun AppRoot(player: PlayerConnection, openSongRequest: String?, onOpenSongHandle
     }
     LaunchedEffect(token) {
         if (token == null && route != null && route != Routes.AUTH) {
-            nav.navigate(Routes.AUTH) { popUpTo(0) }
+            withContext(Dispatchers.Main) { nav.navigate(Routes.AUTH) { popUpTo(0) } }
         }
         if (token != null) {
             app.repo.loadCatalog()
@@ -117,7 +119,7 @@ fun AppRoot(player: PlayerConnection, openSongRequest: String?, onOpenSongHandle
     }
     LaunchedEffect(openSongRequest, token) {
         if (openSongRequest != null && token != null) {
-            nav.navigate(Routes.song(openSongRequest))
+            withContext(Dispatchers.Main) { nav.navigate(Routes.song(openSongRequest)) }
             onOpenSongHandled()
         }
     }

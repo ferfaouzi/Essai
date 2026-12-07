@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.aimusicmaster.app.ui.MainActivity
@@ -54,8 +55,8 @@ class EndToEndTest {
         // ---- register ----
         waitText(s(R.string.no_account))
         rule.onNodeWithText(s(R.string.no_account)).performScrollTo().performClick()
-        rule.onNodeWithText(s(R.string.email)).performTextInput("e2e${System.currentTimeMillis()}@example.com")
-        rule.onNodeWithText(s(R.string.password)).performTextInput("secret123")
+        rule.onNodeWithText(s(R.string.email)).performTextReplacement("e2e${System.currentTimeMillis()}@example.com")
+        rule.onNodeWithText(s(R.string.password)).performTextReplacement("secret123")
         rule.onNodeWithText(s(R.string.create_account)).performScrollTo().performClick()
 
         // ---- studio: every mode renders ----
@@ -86,8 +87,8 @@ class EndToEndTest {
     fun rhythmAssistantLibrarySettingsScreens() {
         waitText(s(R.string.no_account))
         rule.onNodeWithText(s(R.string.no_account)).performScrollTo().performClick()
-        rule.onNodeWithText(s(R.string.email)).performTextInput("e2e2${System.currentTimeMillis()}@example.com")
-        rule.onNodeWithText(s(R.string.password)).performTextInput("secret123")
+        rule.onNodeWithText(s(R.string.email)).performTextReplacement("e2e2${System.currentTimeMillis()}@example.com")
+        rule.onNodeWithText(s(R.string.password)).performTextReplacement("secret123")
         rule.onNodeWithText(s(R.string.create_account)).performScrollTo().performClick()
         waitText(s(R.string.tab_rhythm))
 
