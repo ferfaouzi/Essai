@@ -31,6 +31,23 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Two editions from one code base:
+    //  * online  – server mode or Claude/ElevenLabs keys (AI sung vocals)
+    //  * offline – everything runs on the phone: local lyricist, optional local AI model, local music engine
+    flavorDimensions += "edition"
+    productFlavors {
+        create("online") {
+            dimension = "edition"
+            buildConfigField("Boolean", "OFFLINE", "false")
+        }
+        create("offline") {
+            dimension = "edition"
+            applicationIdSuffix = ".offline"
+            versionNameSuffix = "-offline"
+            buildConfigField("Boolean", "OFFLINE", "true")
+        }
+    }
+
     signingConfigs {
         create("release") {
             val storePath = signingValue("storeFile", "RELEASE_STORE_FILE")
@@ -47,6 +64,8 @@ android {
 
     buildTypes {
         release {
+            // phones are arm64; x86_64 is only kept in debug builds for the emulator tests
+            ndk { abiFilters += "arm64-v8a" }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -108,6 +127,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("io.coil-kt:coil-compose:2.7.0")
+
+    "offlineImplementation"(project(":llm"))
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")

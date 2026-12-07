@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- llama.cpp loads its CPU backend variants from the native library directory -->
+    <application android:extractNativeLibs="true" tools:replace="android:extractNativeLibs" />
+</manifest>

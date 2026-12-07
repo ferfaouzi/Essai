@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "AIMusicMaster"
-include(":app")
+include(":app", ":llm")
