@@ -161,7 +161,7 @@ class OfflineSongWriter(
             if (req.names.isNotEmpty()) add("These names must appear in the lyrics: " + req.names.joinToString(", "))
             if (req.existingLyrics.isNotBlank()) add("Existing lyrics:\n" + req.existingLyrics.take(3000))
             if (idea.language == idea.bankLanguage) {
-                val ex = phrases.sample(idea.bankLanguage, idea.theme, 4, seed)
+                val ex = phrases.sample(idea.bankLanguage, idea.theme, if (idea.language == "tn") 8 else 4, seed)
                 if (ex.isNotEmpty()) add("Example lines in this language, only to show the dialect (do not copy them):\n" + ex.joinToString("\n") { "- $it" })
             }
             add("Answer in exactly this format:\nTITLE: <short title>\n[Intro] 1 line\n[Verse 1] 4 lines\n[Pre-Chorus] 2 lines\n" +
@@ -209,7 +209,7 @@ lb ::= [$letters$marks ,.!?()\u2026\u00AB\u00BB-]
                 line.startsWith("MOOD:") -> mood = line.removePrefix("MOOD:").trim()
                 line.startsWith("TITLE:") -> title = line.removePrefix("TITLE:").trim()
                 line.startsWith("[") && line.endsWith("]") -> cur = mutableListOf<String>().also { sections[line.trim('[', ']')] = it }
-                line.isNotEmpty() -> cur?.add(line)
+                line.isNotEmpty() -> cur?.add(clean(line))
             }
         }
         if (sectionOrder.any { sections[it].isNullOrEmpty() } || title.isBlank()) return null
@@ -228,6 +228,10 @@ lb ::= [$letters$marks ,.!?()\u2026\u00AB\u00BB-]
         val lyrics = order.joinToString("\n\n") { (tag, src) -> "[$tag]\n" + (if (src == "Chorus") chorus else sections.getValue(src)).joinToString("\n") }
         return AiSong(title.take(80), lyrics, style, mood?.takeIf { it in catalog.dto.moods })
     }
+
+    /** Removes the small model's tics: runs of the same punctuation ("’’’’", "!!!!") and stray spaces. */
+    private fun clean(line: String): String =
+        line.replace(Regex("([\\p{P}])\\1{1,}"), "$1").replace(Regex("\\s{2,}"), " ").trim().trimEnd(',', '’', '\'')
 
     private fun detect(lines: List<String>) = ideas.detectLanguage(lines.joinToString(" "))
 

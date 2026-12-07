@@ -49,7 +49,7 @@ class OfflineFlowTest {
     val rule = createAndroidComposeRule<MainActivity>()
 
     private val ctx get() = InstrumentationRegistry.getInstrumentation().targetContext
-    private fun s(id: Int, vararg args: Any) = ctx.getString(id, *args)
+    private fun s(id: Int, vararg args: Any): String = if (args.isEmpty()) ctx.getString(id) else ctx.getString(id, *args)
     private fun waitText(text: String, timeoutMs: Long = 30_000) =
         rule.waitUntilAtLeastOneExists(hasText(text, substring = true), timeoutMs)
 
