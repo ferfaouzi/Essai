@@ -24,6 +24,7 @@ jobs:
         working-directory: backend
         run: python -m pytest -v --junitxml=../reports/backend-junit.xml
       - uses: actions/upload-artifact@v4
+        continue-on-error: true  # the account's artifact quota can be full; APKs are also published as a release
         if: always()
         with:
           name: backend-test-report
@@ -65,10 +66,12 @@ jobs:
           cp android/app/build/outputs/apk/debug/*.apk out/AIMusicMaster-debug.apk
           ls -la out
       - uses: actions/upload-artifact@v4
+        continue-on-error: true  # the account's artifact quota can be full; APKs are also published as a release
         with:
           name: apk
           path: out/*.apk
       - uses: actions/upload-artifact@v4
+        continue-on-error: true  # the account's artifact quota can be full; APKs are also published as a release
         if: always()
         with:
           name: android-reports
@@ -132,6 +135,7 @@ jobs:
           working-directory: android
           script: chmod +x gradlew && ./gradlew --no-daemon connectedDebugAndroidTest
       - uses: actions/upload-artifact@v4
+        continue-on-error: true  # the account's artifact quota can be full; APKs are also published as a release
         if: always()
         with:
           name: e2e-reports
