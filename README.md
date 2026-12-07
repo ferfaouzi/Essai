@@ -23,6 +23,34 @@ Téléphone (APK)  ──HTTPS──►  Votre serveur (backend)  ──►  Cla
 * La génération tourne sur le serveur : l'utilisateur peut fermer l'application, une notification arrive quand la chanson est prête.
 * La progression affichée vient de l'état réel du job sur le serveur (étapes : écriture des paroles → composition → mastering).
 
+## Deux façons d'utiliser l'application
+
+### Mode autonome (sans serveur) – le plus simple
+
+Tout se passe dans l'application : pas de serveur à installer.
+
+1. Installez l'APK et touchez **« Utiliser sans serveur (mode autonome) »** sur l'écran d'accueil.
+2. Dans **Réglages**, collez votre clé **Claude (Anthropic)** et votre clé **ElevenLabs**, puis **Enregistrer** et **Tester les clés**.
+3. Créez vos chansons. Elles sont générées depuis le téléphone et rangées dans l'application.
+
+```
+Téléphone (APK)  ──HTTPS──►  Claude (Anthropic)   : paroles, prompts, choix du style
+  clés saisies par vous ─►  ElevenLabs Music      : musique + voix
+  chiffrées (Android Keystore), bibliothèque, forme d'onde, pochettes, export WAV, prolongation : sur le téléphone
+```
+
+* Les clés ne sont **jamais dans l'APK** : chaque utilisateur saisit les siennes, elles sont chiffrées en AES-256-GCM
+  avec une clé de l'Android Keystore et ne sont envoyées qu'à Anthropic et ElevenLabs.
+* Chaque personne qui installe l'application en mode autonome paie ses propres crédits Claude et ElevenLabs.
+* La génération continue en arrière-plan (notification « Génération de votre chanson… »).
+* Les chansons prolongées sont enregistrées en AAC (.m4a), car Android n'a pas d'encodeur MP3 ; l'export WAV marche pour toutes.
+* Les chansons restent sur ce téléphone (pas de synchronisation entre appareils). « Effacer les chansons et clés locales »
+  dans Réglages supprime tout.
+
+### Mode serveur – pour partager l'application sans donner de clés
+
+Les clés restent sur votre serveur, les utilisateurs créent un compte. Voir ci-dessous.
+
 ## Ce qu'il vous faut (comptes et clés)
 
 | Service | Rôle | Où l'obtenir | Variable |
@@ -115,12 +143,17 @@ cd android && ./gradlew assembleRelease     # APK dans app/build/outputs/apk/rel
 
 ## Tests
 
-* `backend/tests` : 18 tests de l'API (pytest) — authentification, isolation entre utilisateurs, génération (modes
+* `backend/tests` : 21 tests de l'API (pytest) — authentification, isolation entre utilisateurs, génération (modes
   personnalisé, simple, instrumental, rythme), nouvelle version, prolongation, annulation, erreurs du fournisseur, export
   MP3 / WAV / pochette, requêtes Range, format des requêtes ElevenLabs et MiniMax. Un test appelle vraiment Claude si
   `ANTHROPIC_API_KEY` est défini.
-* `android/app/src/test` : tests JVM (sérialisation JSON, URL du serveur).
-* `android/app/src/androidTest` : tests de bout en bout sur émulateur Android 10, contre un vrai backend lancé par la CI.
+* `android/app/src/test` : tests JVM (sérialisation JSON, URL du serveur) et **parité des prompts** : le moteur Kotlin
+  du mode autonome est comparé aux sorties du backend Python (`backend/export_golden.py`), requête Claude comprise.
+* `android/app/src/androidTest` : tests de bout en bout sur émulateur Android 10 :
+  * `EndToEndTest` contre un vrai backend lancé par la CI ;
+  * `LocalModeTest` pour le mode autonome, avec un faux serveur Claude/ElevenLabs qui renvoie un vrai MP3 : clés
+    chiffrées, génération en mode Simple, forme d'onde, pochette, lecture, prolongation, export WAV, enregistrement
+    dans Musique, nouvelle version, annulation, retour au mode serveur.
 * Voir [docs/TEST_REPORT.md](docs/TEST_REPORT.md) pour les résultats et ce qui reste à tester avec de vraies clés API.
 
 Les tests automatiques utilisent un générateur de son de test (une tonalité sinusoïdale) pour vérifier la chaîne audio sans

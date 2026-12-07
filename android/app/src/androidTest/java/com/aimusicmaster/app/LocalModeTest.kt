@@ -127,6 +127,23 @@ class LocalModeTest {
     private fun waitText(text: String, timeoutMs: Long = 30_000) =
         rule.waitUntilAtLeastOneExists(hasText(text, substring = true), timeoutMs)
 
+    /** The emulator sometimes drops a tap right after long background work; retry a few times. */
+    private fun tapWithRetry(text: String, scroll: Boolean = false) {
+        var last: Throwable? = null
+        repeat(4) {
+            try {
+                val node = rule.onAllNodesWithText(text).onFirst()
+                (if (scroll) node.performScrollTo() else node).performClick()
+                return
+            } catch (e: AssertionError) {
+                last = e
+                Thread.sleep(1000)
+                rule.waitForIdle()
+            }
+        }
+        throw last!!
+    }
+
     private fun waitJob(id: String, timeoutMs: Long = 90_000): String {
         val end = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < end) {
@@ -246,9 +263,11 @@ class LocalModeTest {
         assertEquals(3, runBlocking { repo.songs() }.getOrThrow().size)
 
         // ---- leave standalone mode ----
-        rule.onNodeWithText(s(R.string.tab_settings)).performClick()
+        Espresso.pressBack()
+        rule.waitForIdle()
+        tapWithRetry(s(R.string.tab_settings))
         waitText(s(R.string.switch_to_server))
-        rule.onNodeWithText(s(R.string.switch_to_server)).performScrollTo().performClick()
+        tapWithRetry(s(R.string.switch_to_server), scroll = true)
         waitText(s(R.string.use_standalone))
         assertTrue(!app.session.isLocal)
     }
