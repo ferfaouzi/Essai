@@ -137,7 +137,12 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none
           working-directory: android
-          script: chmod +x gradlew && ./gradlew --no-daemon connectedDebugAndroidTest
+          script: |
+            chmod +x gradlew
+            ./gradlew --no-daemon connectedDebugAndroidTest || (find app/build/outputs/androidTest-results -name '*.xml' -exec cat {} \; | head -c 80000; adb logcat -d -t 400 '*:W'; exit 1)
+      - name: Backend log
+        if: always()
+        run: tail -n 150 backend.log
       - uses: actions/upload-artifact@v4
         continue-on-error: true  # the account's artifact quota can be full; APKs are also published as a release
         if: always()
