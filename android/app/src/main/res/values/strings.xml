@@ -42,8 +42,11 @@
     <string name="delete_local_data">Erase local songs and keys</string>
     <string name="delete_local_q">Erase all local data?</string>
     <string name="delete_local_text">All songs, lyrics and API keys stored in this app will be permanently deleted. Songs already saved to your Music folder are kept.</string>
+    <string name="delete_offline_data">Erase all songs and lyrics</string>
+    <string name="delete_offline_text">All songs and lyrics stored in this app will be permanently deleted. Songs already saved to your Music folder are kept.</string>
     <string name="delete_song_q">Delete this song?</string>
     <string name="display_name">Name</string>
+    <string name="download_m4a">Download M4A</string>
     <string name="download_mp3">MP3</string>
     <string name="download_started">Download started: the file goes to Music/AI Music Master</string>
     <string name="download_wav">WAV</string>
@@ -144,6 +147,7 @@
     <string name="music_key">Key / maqam</string>
     <string name="music_style">Music style</string>
     <string name="music_style_hint">e.g. Tunisian mezoued, gasba, saxophone, modern drums, powerful male vocal</string>
+    <string name="my_data">My data</string>
     <string name="names_hint">Sarra, Amine, Yamina</string>
     <string name="names_to_include">Names to include (comma separated)</string>
     <string name="no">no</string>
@@ -154,7 +158,17 @@
     <string name="notif_generating">Generating your song…</string>
     <string name="notif_song_failed">Generation failed</string>
     <string name="notif_song_ready">Your song is ready 🎶</string>
+    <string name="offline_ai_checking">Checking the AI model…</string>
+    <string name="offline_ai_low_ram">This phone has %1$s GB of RAM: not enough for the lyrics AI (3 GB needed). The local lyricist is used instead.</string>
+    <string name="offline_ai_ready">Lyrics AI: %1$s, installed and ready on this phone.</string>
+    <string name="offline_ai_unavailable">Lyrics AI unavailable (%1$s). The local lyricist is used instead.</string>
+    <string name="offline_ai_writing">The on-device AI is writing…</string>
     <string name="offline_banner">You are offline. Generation keeps running on the server.</string>
+    <string name="offline_engine">On-device engine</string>
+    <string name="offline_lyricist_fallback">Backup: a built-in lyricist (phrase bank in Tunisian, Arabic, French and English, no AI) works on every phone.</string>
+    <string name="offline_music_engine">Music: composed and synthesized on the phone (rhythms, maqams, instruments). No sung vocals: the melody is played by an instrument.</string>
+    <string name="offline_no_internet">100% offline: no Internet, no account, no API key. Works in airplane mode.</string>
+    <string name="offline_studio_note">Music is composed on your phone without sung vocals: the melody is played by an instrument and your lyrics are saved with the song.</string>
     <string name="ok">OK</string>
     <string name="open_song">Open song</string>
     <string name="outro_length">Outro length</string>
@@ -165,6 +179,7 @@
     <string name="preparing">Preparing…</string>
     <string name="privacy_note">AI keys stay on your server and are never stored in this app. Songs are stored in your account on the server.</string>
     <string name="privacy_note_local">Standalone mode: your keys are encrypted on this phone and never included in the app. Songs are stored inside the app on this phone.</string>
+    <string name="privacy_note_offline">Offline edition: everything stays on this phone. The app never sends your lyrics, songs or data anywhere.</string>
     <string name="pro_controls">Professional controls</string>
     <string name="production">Production</string>
     <string name="production_brief">Production brief</string>

@@ -93,7 +93,9 @@ class JobWatchWorker(context: Context, params: WorkerParameters) : CoroutineWork
         fun enqueue(context: Context, jobId: String, title: String, policy: WorkManagerPolicy = WorkManagerPolicy.Replace) {
             val req = OneTimeWorkRequestBuilder<JobWatchWorker>()
                 .setInputData(workDataOf(KEY_JOB to jobId, KEY_TITLE to title))
-                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                // local / offline jobs run on the phone: watching them needs no network
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(
+                    if (App.instance.session.isLocal) NetworkType.NOT_REQUIRED else NetworkType.CONNECTED).build())
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.SECONDS)
                 .setInitialDelay(if (policy == WorkManagerPolicy.Append) 2 else 0, TimeUnit.SECONDS)
                 .build()

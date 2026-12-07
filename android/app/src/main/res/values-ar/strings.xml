@@ -41,8 +41,11 @@
     <string name="delete_local_data">امسح الأغاني والمفاتيح المحلية</string>
     <string name="delete_local_q">تمسح كل البيانات المحلية؟</string>
     <string name="delete_local_text">الأغاني والكلمات والمفاتيح الموجودة في التطبيق باش تتفسخ نهائياً. الأغاني اللي سجّلتها في دوسي Music تبقى.</string>
+    <string name="delete_offline_data">امسح الأغاني والكلمات الكل</string>
+    <string name="delete_offline_text">الأغاني والكلمات الموجودة في التطبيق باش تتفسخ نهائياً. الأغاني اللي سجّلتها في دوسي Music تبقى.</string>
     <string name="delete_song_q">تحذف هالأغنية؟</string>
     <string name="display_name">الاسم</string>
+    <string name="download_m4a">تحميل M4A</string>
     <string name="download_mp3">MP3</string>
     <string name="download_started">بدا التحميل: الملف يتحط في Music/AI Music Master</string>
     <string name="download_wav">WAV</string>
@@ -143,6 +146,7 @@
     <string name="music_key">المقام / السلّم</string>
     <string name="music_style">الستايل الموسيقي</string>
     <string name="music_style_hint">مثلاً: مزود تونسي، قصبة، ساكسفون، درامز حديث، صوت رجالي قوي</string>
+    <string name="my_data">بياناتي</string>
     <string name="names_hint">سارة، أمين، يمينة</string>
     <string name="names_to_include">أسامي في الأغنية (بفاصلة)</string>
     <string name="no">لا</string>
@@ -153,7 +157,17 @@
     <string name="notif_generating">قاعد نولّد في الأغنية…</string>
     <string name="notif_song_failed">التوليد ما نجحش</string>
     <string name="notif_song_ready">الأغنية متاعك جاهزة 🎶</string>
+    <string name="offline_ai_checking">قاعد نثبت في نموذج الذكاء الاصطناعي…</string>
+    <string name="offline_ai_low_ram">التليفون فيه %1$s جيغا رام: ما يكفيش لذكاء الكلمات (يلزم 3 جيغا). نستعملو كاتب الكلمات المحلي عوضو.</string>
+    <string name="offline_ai_ready">ذكاء الكلمات: %1$s، موجود و جاهز في التليفون.</string>
+    <string name="offline_ai_unavailable">ذكاء الكلمات موش متوفّر (%1$s). نستعملو كاتب الكلمات المحلي عوضو.</string>
+    <string name="offline_ai_writing">الذكاء الاصطناعي في التليفون قاعد يكتب…</string>
     <string name="offline_banner">إنت موش متصل. التوليد يكمل على السيرفر.</string>
+    <string name="offline_engine">المحرّك داخل التليفون</string>
+    <string name="offline_lyricist_fallback">احتياط: كاتب كلمات مدمج (بنك جمل بالتونسي والعربي والفرنسي والإنجليزي، بلا ذكاء اصطناعي) يخدم في كل التليفونات.</string>
+    <string name="offline_music_engine">الموسيقى: تتألّف و تتولّد في التليفون (إيقاعات، مقامات، آلات). بلا صوت مغنّي: اللحن تعزفو آلة.</string>
+    <string name="offline_no_internet">يخدم 100٪ بلا إنترنت: بلا حساب وبلا مفتاح API. يخدم حتى في وضع الطيران.</string>
+    <string name="offline_studio_note">الموسيقى تتألّف في التليفون بلا صوت مغنّي: اللحن تعزفو آلة والكلمات تتسجّل مع الأغنية.</string>
     <string name="ok">باهي</string>
     <string name="open_song">افتح الأغنية</string>
     <string name="outro_length">طول الخاتمة</string>
@@ -164,6 +178,7 @@
     <string name="preparing">تحضير…</string>
     <string name="privacy_note">مفاتيح الذكاء الاصطناعي تبقى في السيرفر وما تتحطش في التطبيق. الأغاني تتحفظ في حسابك على السيرفر.</string>
     <string name="privacy_note_local">الوضع المستقل: المفاتيح مشفّرة في التليفون وما هيش مدمجة في التطبيق. الأغاني تتحفظ داخل التطبيق في هالتليفون.</string>
+    <string name="privacy_note_offline">النسخة بلا إنترنت: كل شي يبقى في التليفون. التطبيق عمرو ما يبعث كلماتك ولا أغانيك ولا بياناتك لأي بلاصة.</string>
     <string name="pro_controls">إعدادات احترافية</string>
     <string name="production">الإنتاج</string>
     <string name="production_brief">ملخّص الإنتاج</string>

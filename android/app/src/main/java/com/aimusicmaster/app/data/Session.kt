@@ -37,6 +37,11 @@ class SessionStore(private val context: Context) {
         _serverUrl.value = prefs[keyServer] ?: BuildConfig.DEFAULT_SERVER_URL
         _email.value = prefs[keyEmail] ?: ""
         _mode.value = prefs[keyMode] ?: MODE_SERVER
+        if (BuildConfig.OFFLINE) {
+            // Offline edition: no account, no server. The app opens straight on the studio.
+            _mode.value = MODE_LOCAL
+            _token.value = LOCAL_TOKEN
+        }
         _loaded.value = true
     }
 
@@ -47,6 +52,7 @@ class SessionStore(private val context: Context) {
     }
 
     suspend fun logout() {
+        if (BuildConfig.OFFLINE) return
         context.dataStore.edit { it.remove(keyToken); it[keyMode] = MODE_SERVER }
         _token.value = null
         _mode.value = MODE_SERVER

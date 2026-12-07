@@ -268,6 +268,14 @@ object AudioTools {
             if (pending.remaining() < ch * 2) flush(false)
         }
 
+        /** Interleaved 16-bit samples, [n] values (frames * channels). */
+        fun writeInterleaved(samples: ShortArray, n: Int) {
+            for (i in 0 until n) {
+                pending.putShort(samples[i])
+                if (pending.remaining() < 2) flush(false)
+            }
+        }
+
         private fun flush(eos: Boolean) {
             pending.flip()
             while (pending.hasRemaining() || eos) {

@@ -14,9 +14,6 @@ import kotlinx.serialization.json.jsonPrimitive
 import retrofit2.HttpException
 import java.io.IOException
 
-/** Error codes come from the backend (e.g. "daily_limit_reached") or are local ("network", "bad_response"). */
-class ApiException(val code: String, val httpStatus: Int = 0) : Exception(code)
-
 class Repository(private val client: ApiClient, private val session: SessionStore) {
 
     private val _catalog = MutableStateFlow<CatalogDto?>(null)

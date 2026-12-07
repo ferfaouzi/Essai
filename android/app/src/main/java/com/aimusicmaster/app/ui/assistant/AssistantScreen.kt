@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -91,6 +92,7 @@ fun AssistantScreen(onGenerate: () -> Unit) {
                 LanguageSelector(catalog, vm.language) { vm.language = it }
                 GoldButton(stringResource(R.string.create_prompt), enabled = vm.request.isNotBlank(), loading = vm.loading) { vm.run() }
                 if (vm.loading) Text(stringResource(R.string.writing_in_progress), color = TextDim, style = MaterialTheme.typography.bodySmall)
+                LiveAiText(vm.loading)
             }
             vm.result?.let { draft ->
                 DraftResult(draft)
@@ -155,5 +157,16 @@ private fun BriefLine(label: String, value: String) {
     Column {
         Text(label, style = MaterialTheme.typography.labelLarge, color = Gold)
         SelectionContainer { Text(value, style = MaterialTheme.typography.bodyMedium) }
+    }
+}
+
+/** Offline edition: shows the lyrics while the on-device AI writes them, token by token. */
+@Composable
+fun LiveAiText(loading: Boolean) {
+    val active by com.aimusicmaster.app.local.offline.LiveWriting.active.collectAsState()
+    val text by com.aimusicmaster.app.local.offline.LiveWriting.text.collectAsState()
+    if (loading && active && text.isNotBlank()) {
+        Text(stringResource(R.string.offline_ai_writing), color = Gold, style = MaterialTheme.typography.bodySmall)
+        Text(text.takeLast(1200), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("live_ai_text"))
     }
 }

@@ -1,6 +1,7 @@
 package com.aimusicmaster.app.local
 
 import android.content.Context
+import com.aimusicmaster.app.BuildConfig
 import com.aimusicmaster.app.data.ApiException
 import com.aimusicmaster.app.data.AppJson
 import com.aimusicmaster.app.data.ExtendIn
@@ -9,6 +10,11 @@ import com.aimusicmaster.app.data.LyricsIn
 import com.aimusicmaster.app.data.MusicSettingsDto
 import com.aimusicmaster.app.data.RhythmIn
 import com.aimusicmaster.app.data.SongDto
+import com.aimusicmaster.app.data.SongDraftDto
+import com.aimusicmaster.app.flavor.Flavor
+import com.aimusicmaster.app.local.offline.OfflineSongWriter
+import com.aimusicmaster.app.local.offline.PhraseLyricist
+import com.aimusicmaster.app.local.offline.SynthRenderer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
@@ -28,7 +34,10 @@ import java.util.concurrent.TimeUnit
 
 /**
  * The "server inside the app": runs the same pipeline as backend/app/jobs.py on the phone.
- * Lyrics by Claude, audio by ElevenLabs (both with the user's own keys), then probe, waveform, cover, library.
+ *  * online edition, standalone mode: lyrics by Claude, audio by ElevenLabs (the user's own keys)
+ *  * offline edition: lyrics by the on-device AI model (or the phrase-bank lyricist), audio by the local synth engine,
+ *    nothing leaves the phone
+ * then probe, waveform, cover, library.
  */
 class LocalEngine(private val context: Context, baseHttp: OkHttpClient) {
     val store = LocalStore(context)
@@ -44,6 +53,19 @@ class LocalEngine(private val context: Context, baseHttp: OkHttpClient) {
     val lyrics: LyricsEngine by lazy { LyricsEngine(http, catalog) { keys.get(SecureKeys.ANTHROPIC) } }
     val music = ElevenLabs(http) { keys.get(SecureKeys.ELEVENLABS) }
 
+    /** true in the offline edition: no key, no account, no network. */
+    val offline: Boolean = BuildConfig.OFFLINE
+    val writer: OfflineSongWriter by lazy {
+        val bank = PhraseLyricist.parse(context.assets.open("lyricbank.json").bufferedReader().use { it.readText() })
+        OfflineSongWriter(catalog, bank) { Flavor.localLlm(context) }
+    }
+
+    /** Writes a song draft: on-device in the offline edition, with Claude otherwise. Blocking. */
+    fun writeDraft(req: LyricsIn): SongDraftDto = if (offline) writer.write(req) else lyrics.writeSong(req)
+
+    private val provider get() = if (offline) SynthRenderer.PROVIDER else "elevenlabs"
+    private val audioExt get() = if (offline) SynthRenderer.EXT else "mp3"
+
     fun toDto(s: LocalSong) = SongDto(
         id = s.id, parentId = s.parentId, title = s.title, lyrics = s.lyrics, style = s.style,
         generationPrompt = s.generationPrompt, language = s.language, instrumental = s.instrumental,
@@ -53,10 +75,12 @@ class LocalEngine(private val context: Context, baseHttp: OkHttpClient) {
     )
 
     fun requireMusicKey() {
+        if (offline) return
         if (!keys.has(SecureKeys.ELEVENLABS)) throw ApiException("local_elevenlabs_key_missing", 503)
     }
 
     fun requireLyricsKey() {
+        if (offline) return
         if (!keys.has(SecureKeys.ANTHROPIC)) throw ApiException("local_anthropic_key_missing", 503)
     }
 
@@ -112,7 +136,33 @@ class LocalEngine(private val context: Context, baseHttp: OkHttpClient) {
     }
 
     /** Renders audio while moving the progress bar through the "composing" stage (time estimate, like the server). */
-    private suspend fun render(jobId: String, mj: MusicJob, dest: File) = coroutineScope {
+    private suspend fun render(jobId: String, mj: MusicJob, dest: File, settings: MusicSettingsDto, melody: Boolean = true) {
+        if (offline) return renderLocal(jobId, mj, dest, settings, melody)
+        renderRemote(jobId, mj, dest)
+    }
+
+    /** Local synth: real progress from the renderer, cancellable between audio blocks. */
+    private fun renderLocal(jobId: String, mj: MusicJob, dest: File, s: MusicSettingsDto, melody: Boolean) {
+        progress(jobId, 0.15, "composing")
+        val style = s.styles.firstNotNullOfOrNull { catalog.styleById[it] }
+        val defaultBpm = style?.bpm?.let { (it.getOrElse(0) { 90 } + it.getOrElse(1) { 120 }) / 2 } ?: 100
+        val spec = SynthRenderer.spec(mj.plan, s, mj.seed ?: 1, melody, defaultBpm)
+        var last = 0.0
+        try {
+            SynthRenderer.render(spec, dest, { f ->
+                val p = 0.15 + 0.75 * f
+                if (p - last >= 0.02) { last = p; progress(jobId, p) }
+            }, { store.job(jobId)?.status == "cancelled" })
+        } catch (e: com.aimusicmaster.app.synth.RenderCancelled) {
+            throw CancellationException("cancelled")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            throw ApiException("audio_processing_failed")
+        }
+    }
+
+    private suspend fun renderRemote(jobId: String, mj: MusicJob, dest: File) = coroutineScope {
         progress(jobId, 0.15, "composing")
         val expectedMs = maxOf(30_000.0, mj.durationMs * 0.6)
         val ticker = launch {
@@ -140,7 +190,7 @@ class LocalEngine(private val context: Context, baseHttp: OkHttpClient) {
         var promptExtra = ""
         if (!instrumental && lyricsText.isBlank()) {
             progress(jobId, 0.05, "writing_lyrics")
-            val draft = lyrics.writeSong(
+            val draft = writeDraft(
                 LyricsIn(action = if (g.mode == "simple") "assistant" else "write",
                     idea = g.description.ifBlank { g.title.ifBlank { "a song" } }, language = g.language, settings = g.settings)
             )
@@ -154,6 +204,7 @@ class LocalEngine(private val context: Context, baseHttp: OkHttpClient) {
                     bpm = s.bpm ?: ss.bpm.coerceIn(60, 200),
                     mood = s.mood.ifBlank { ss.mood },
                     vocalEmotion = s.vocalEmotion.ifBlank { ss.vocalEmotion },
+                    key = if (s.key.isBlank() || s.key == "auto") ss.key else s.key,
                 ))
             }
             styleExtra = draft.musicStyle
@@ -168,9 +219,9 @@ class LocalEngine(private val context: Context, baseHttp: OkHttpClient) {
         val plan = builder.sectionPlan(lyricsText, g.settings, instrumental)
         val seed = g.seed ?: kotlin.random.Random.nextInt(0, Int.MAX_VALUE)
         val id = UUID.randomUUID().toString()
-        val audio = File(store.audioDir, "$id.mp3")
+        val audio = File(store.audioDir, "$id.$audioExt")
         render(jobId, MusicJob(styleLine, prompt, plan, lyricsText.isNotBlank(), instrumental,
-            g.settings.durationSeconds * 1000, seed, g.settings.quality), audio)
+            g.settings.durationSeconds * 1000, seed, g.settings.quality), audio, g.settings)
         val stored = g.copy(lyrics = lyricsText, title = title, seed = seed)
         return storeSong(jobId, id, audio, title, lyricsText, styleLine, prompt, g.language, instrumental,
             buildJsonObject { put("generate", AppJson.encodeToJsonElement(GenerateIn.serializer(), stored)) }, parentId)
@@ -186,8 +237,11 @@ class LocalEngine(private val context: Context, baseHttp: OkHttpClient) {
             "Keep the tempo steady and loop-friendly.\n" + builder.buildGenerationPrompt(s, "", true) +
             (if (r.notes.isNotBlank()) "\nNotes: ${r.notes}" else "")
         val id = UUID.randomUUID().toString()
-        val audio = File(store.audioDir, "$id.mp3")
-        render(jobId, MusicJob(styleLine, prompt, emptyList(), false, true, r.durationSeconds * 1000), audio)
+        val audio = File(store.audioDir, "$id.$audioExt")
+        val seed = kotlin.random.Random.nextInt(1, Int.MAX_VALUE)
+        // The synth needs sections: a rhythm track is an intro, a long groove with a variation, and an ending.
+        val plan = if (offline) rhythmPlan(r.durationSeconds * 1000) else emptyList()
+        render(jobId, MusicJob(styleLine, prompt, plan, false, true, r.durationSeconds * 1000, seed), audio, s, melody = false)
         val names = r.styles.mapNotNull { catalog.styleById[it]?.names?.get("en") }.joinToString(" + ")
         return storeSong(jobId, id, audio, "$names ${r.bpm} BPM", "", styleLine, prompt, "", true,
             buildJsonObject { put("rhythm", AppJson.encodeToJsonElement(RhythmIn.serializer(), r)) }, null)
@@ -210,11 +264,13 @@ class LocalEngine(private val context: Context, baseHttp: OkHttpClient) {
         val plan = builder.sectionPlan(extra, settings, instrumental)
         val work = File(context.cacheDir, "extend-$jobId").apply { mkdirs() }
         try {
-            val part = File(work, "part.mp3")
+            val part = File(work, "part.$audioExt")
+            val parentSeed = parent.settings["generate"]?.jsonObject?.get("seed")?.jsonPrimitive?.content?.toIntOrNull()
             render(jobId, MusicJob(parent.style,
                 "Seamless continuation of an existing song: same key, tempo, instrumentation, mix and singer. " +
                     "Starts mid-song, no intro.\n" + parent.generationPrompt,
-                plan, extra.isNotEmpty(), instrumental, e.extraSeconds * 1000), part)
+                plan.filter { it.kind != "intro" }.ifEmpty { plan }, extra.isNotEmpty(), instrumental, e.extraSeconds * 1000, parentSeed),
+                part, settings)
             progress(jobId, 0.9, "merging")
             val id = UUID.randomUUID().toString()
             val out = File(store.audioDir, "$id.m4a")
@@ -248,8 +304,16 @@ class LocalEngine(private val context: Context, baseHttp: OkHttpClient) {
         store.putSong(LocalSong(id = id, parentId = parentId, title = title.take(200), lyrics = lyrics, style = style,
             generationPrompt = prompt, language = language, instrumental = instrumental, settings = settings,
             audioFile = audio.absolutePath, coverFile = cover.absolutePath, durationMs = info.durationMs,
-            sampleRate = info.sampleRate, channels = info.channels, bitrate = info.bitrate, waveform = wf))
+            sampleRate = info.sampleRate, channels = info.channels, bitrate = info.bitrate, waveform = wf, provider = provider))
         return id
+    }
+
+    private fun rhythmPlan(totalMs: Int): List<Section> {
+        val intro = minOf(4000, totalMs / 8)
+        val outro = minOf(4000, totalMs / 8)
+        val body = totalMs - intro - outro
+        return listOf(Section("Intro", durationMs = intro), Section("Groove", durationMs = body / 2),
+            Section("Chorus Groove", durationMs = body - body / 2), Section("Outro", durationMs = outro))
     }
 
     companion object {

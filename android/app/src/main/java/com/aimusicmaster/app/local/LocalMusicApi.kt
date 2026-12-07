@@ -20,6 +20,7 @@ import com.aimusicmaster.app.data.SongPatch
 import com.aimusicmaster.app.data.TokenOut
 import com.aimusicmaster.app.data.UserDto
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -36,9 +37,9 @@ class LocalMusicApi(private val context: Context, private val engine: LocalEngin
     private fun bad(code: String = "validation_error"): Nothing = throw ApiException(code, 422)
 
     override suspend fun health() = HealthDto(
-        status = "ok", musicProvider = "elevenlabs",
-        lyricsEngineConfigured = engine.keys.has(SecureKeys.ANTHROPIC),
-        musicEngineConfigured = engine.keys.has(SecureKeys.ELEVENLABS),
+        status = "ok", musicProvider = if (engine.offline) "on-device" else "elevenlabs",
+        lyricsEngineConfigured = engine.offline || engine.keys.has(SecureKeys.ANTHROPIC),
+        musicEngineConfigured = engine.offline || engine.keys.has(SecureKeys.ELEVENLABS),
     )
 
     override suspend fun catalog(): CatalogDto = withContext(Dispatchers.IO) { engine.catalog.dto }
@@ -49,8 +50,10 @@ class LocalMusicApi(private val context: Context, private val engine: LocalEngin
     override suspend fun patchMe(body: Map<String, String>) = me()
     override suspend fun deleteMe(): Response<Unit> = withContext(Dispatchers.IO) {
         store.wipe()
-        engine.keys.put(SecureKeys.ANTHROPIC, "")
-        engine.keys.put(SecureKeys.ELEVENLABS, "")
+        if (!engine.offline) {
+            engine.keys.put(SecureKeys.ANTHROPIC, "")
+            engine.keys.put(SecureKeys.ELEVENLABS, "")
+        }
         Response.success(Unit)
     }
 
@@ -63,7 +66,13 @@ class LocalMusicApi(private val context: Context, private val engine: LocalEngin
     private suspend fun draft(req: LyricsIn): SongDraftDto = withContext(Dispatchers.IO) {
         validate(req)
         engine.requireLyricsKey()
-        val d = engine.lyrics.writeSong(req).copy(id = UUID.randomUUID().toString())
+        // Leaving the screen cancels the coroutine; the on-device model is told to stop too.
+        val stop = coroutineContext[Job]?.invokeOnCompletion { if (it != null && engine.offline) engine.writer.cancel() }
+        val d = try {
+            engine.writeDraft(req).copy(id = UUID.randomUUID().toString())
+        } finally {
+            stop?.dispose()
+        }
         store.putDraft(d)
         d
     }

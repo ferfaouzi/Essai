@@ -1,0 +1,1226 @@
+{
+"tn": {
+"love": {
+"groups": [
+[
+"من نهار اللي ريتك و قلبي ما نسّاك",
+"نسهر الليل و نحكي للقمرة على هواك",
+"الدنيا من غيرك ظلمة و الضو في عيناك",
+"كل ما نغمّض عينيّ نلقى روحي معاك",
+"و الله ما نبدّلك لو يعطيوني الدنيا فداك"
+],
+[
+"انتي الفرحة اللي ساكنة في عمري",
+"انتي النسمة اللي تبرّد على صدري",
+"كي تضحكلي ننسى همّي و قهري",
+"معاك نحسّ الوقت يجري و يجري",
+"انتي المكتوبة على جبيني، انتي قدري"
+],
+[
+"يا حلوة يا زينة يا وردة في جنينة",
+"عيونك سود و كلمتك حنينة",
+"نحبّك برشا و الكلمة هاذي متينة",
+"نحلم بدار صغيرة فيها الفرحة و السكينة",
+"كي نسمع صوتك ترتاح الروح الحزينة"
+]
+],
+"hooks": [
+[
+"نحبّك نحبّك و الله نحبّك",
+"قلبي ملكك و عمري ليك",
+"لو تبعد عليّ نجري وراك",
+"يا روحي انتي، ما نعيشش بلاك"
+],
+[
+"يا غالية يا عمري يا ضي العين",
+"انتي و أنا ديما مع بعضنا متلاقين",
+"الحب اللي بيناتنا ما يفرّقوش السنين",
+"نحبّك اليوم و غدوة و طول العمر زين"
+],
+[
+"قلبي يدقّ كي نسمع اسمك",
+"نهاري يحلى كي نشوف رسمك",
+"نحلف بالله ما نبعد عليك",
+"ديما نكون معاك و بين يديك"
+]
+],
+"bridge": [
+[
+"لو الدنيا تقلب و الناس تتبدّل",
+"حبّك في قلبي ما يتحوّل"
+],
+[
+"نستنّاك ع الباب كي الليل يطوّل",
+"و نقول لروحي غدوة الحال يتعدّل"
+]
+],
+"intro": [
+"آه يا ليل، آه يا عين",
+"يا لالالي، يا لالالي",
+"اسمعني يا الغالية"
+],
+"outro": [
+"نحبّك... و الله نحبّك",
+"يا روحي، يا عمري",
+"و تبقى في قلبي ديما"
+],
+"names": [
+"{name} يا نوّارة الدار و ضي العين",
+"{name} اسمك نكتبو على الحيطان",
+"يا {name} قلبي ليك من زمان"
+],
+"titles": [
+"نحبّك و الله",
+"يا غالية",
+"ضي العين",
+"قلبي ليك"
+]
+},
+"sad": {
+"groups": [
+[
+"مشيت و خلّيتني وحدي في الليل الطويل",
+"نستنّى في خيالك و الصبر قليل",
+"الدمعة في عيني و الحال ثقيل",
+"نسأل في روحي علاش القلب ذليل",
+"كل يوم نقول توّا يرجع و ما ثمّاش دليل"
+],
+[
+"الغربة كوات قلبي و طفات النار",
+"نتفكّر الحومة و ريحة الدار",
+"يا لميمة سامحيني على كل مشوار",
+"البحر خذا أحلامي و ما خلّى أخبار",
+"نحكي للحيوط على حالي في الليل و النهار"
+],
+[
+"قلبي مجروح و الجرح سكّين",
+"ضاعت سنيني و ما لقيتش اليقين",
+"كل واحد ماشي و أنا وحدي حزين",
+"نضحك قدّام الناس و في قلبي أنين",
+"وين الأيام اللي كنّا فيها فرحانين"
+]
+],
+"hooks": [
+[
+"علاش يا زمان علاش",
+"خذيت اللي نحب و ما رجّعتوش",
+"نبكي في الليل و حتّى حد ما يسمعنيش",
+"قلبي تعب و ما عادش يعيش"
+],
+[
+"آه يا ليل، آه يا عين",
+"فرقتهم خلّتني حزين",
+"نستنّى في الباب سنين",
+"و القلب يقول وين، وين"
+],
+[
+"يا لميمة يا لميمة",
+"الغربة صعيبة و الدنيا ظليمة",
+"نحلم نرجع للحومة القديمة",
+"و نبوس يديك يا لميمة الرحيمة"
+]
+],
+"bridge": [
+[
+"و نقول غدوة يتبدّل الحال",
+"ما يدوم حزن و ما يدوم محال"
+],
+[
+"سامحني يا قلبي على اللي صار",
+"صدّقت الكلام و طلع كذب و غدّار"
+]
+],
+"intro": [
+"آه... آه يا دنيا",
+"يا ليل يا عين",
+"يا حسرة على زمان"
+],
+"outro": [
+"علاش يا زمان...",
+"و يبقى الجرح...",
+"آه يا ليل"
+],
+"names": [
+"يا {name} وينك، القلب يستنّى فيك",
+"{name} اسمك في قلبي ما يتمحاش",
+"نتفكّرك يا {name} في كل ليلة"
+],
+"titles": [
+"علاش يا زمان",
+"يا لميمة",
+"الغربة",
+"الليل الطويل"
+]
+},
+"joy": {
+"groups": [
+[
+"الليلة عرس و الدار عامرة بالجيران",
+"زغرطي يا أمي و فرّحي الخلّان",
+"الطبّال يضرب و الزكرة تشعل النيران",
+"يا فرحة الأحباب و يا عيد الشبّان",
+"نرقصو للصباح و ما نحسبوش الزمان"
+],
+[
+"جات العروسة و القمرة تضوّي علينا",
+"و الحنّة في يدّيها و الفرح معانا",
+"العريس فرحان و يضحك قدّامنا",
+"يا أمّ العريس فرّحينا و غنّي معانا",
+"الليلة ليلتنا و الدنيا ليه و لينا"
+],
+[
+"دقّ الدربوكة و خلّي الفرح يزيد",
+"اليوم عيدنا و كل يوم يولّي عيد",
+"جينا من قريب و جينا من بعيد",
+"يا ربّي دوّم الفرحة و زيدنا من جديد",
+"الكل يغنّي و يصفّق بالإيد"
+]
+],
+"hooks": [
+[
+"زغرطي زغرطي يا لميمة",
+"الليلة فرحتنا عظيمة",
+"مبروك عليكم يا حبابنا",
+"و الفرح يدوم في دارنا"
+],
+[
+"هاو جا هاو جا العريس",
+"و العروسة قمرة في الليل",
+"صفّقو صفّقو يا ناس",
+"الليلة فرحة و ما فيهاش باس"
+],
+[
+"يا ليلي يا لالالي",
+"الفرح اليوم يحلى لي",
+"نرقصو و نغنّيو ليالي",
+"يا ربّي دوّم فرحتي الغالية"
+]
+],
+"bridge": [
+[
+"من البلاد للبحر الخبر وصل",
+"عرس اليوم فرحة و الكل يحتفل"
+],
+[
+"يا أمّ العروسة طلقي الزغاريد",
+"فرحة الليلة أحلى من نهار العيد"
+]
+],
+"intro": [
+"لوووو... زغرطي يا لميمة",
+"هيا يا جماعة",
+"صفّقو معانا"
+],
+"outro": [
+"مبروك... مبروك",
+"و الفرحة تدوم",
+"يا لالالي"
+],
+"names": [
+"مبروك يا {name} الليلة ليلتك",
+"{name} و الفرحة في عينيك تضوّي",
+"صفّقو لـ{name} يا جماعة"
+],
+"titles": [
+"ليلة العمر",
+"زغرطي يا لميمة",
+"مبروك",
+"فرحة الحومة"
+]
+},
+"life": {
+"groups": [
+[
+"نوض بكري و نجري على الخبزة و الحال",
+"الزوالي يتعب و الدنيا ما تعطيش مجال",
+"قالولي اصبر و الصبر طال و طال",
+"في الحومة نكبرو و نحلمو بالمحال",
+"و رغم الكلّ نبقى واقف كيف الجبال"
+],
+[
+"يا بلادي يا أمّي يا أحلى بلاد",
+"نحلم بنهار يفرح فيه الشباب و الأولاد",
+"الشهادة في يدّي و القهوة ولّات ميعاد",
+"ما نخافش من الريح و لا من البرد و الرعاد",
+"نزرع الأمل و نستنّى الحصاد"
+],
+[
+"الدنيا تدور و الحال يتغيّر",
+"اللي يتعب اليوم غدوة يكبر",
+"قلبي قوي و ما يحبّش يتكسّر",
+"نحب نعيش و نحب نتحرّر",
+"و الحلم في قلبي يكبر و يكبر"
+]
+],
+"hooks": [
+[
+"نوض نوض و ما تخافش",
+"الدنيا صعيبة أما ما تقتلش",
+"اللي يحلم بالحق ما يطيحش",
+"و بلادنا فينا ما تموتش"
+],
+[
+"يا بلادي يا أحلى بلاد",
+"فيك الحب و فيك الأمجاد",
+"نخدمو بيدينا و نبنيو من جديد",
+"و الفجر يجي و الضو يزيد"
+],
+[
+"ما نطيحش، ما نطيحش",
+"حتى كان الدنيا تعصفني ما نطيحش",
+"نوقف و نعاود نمشي",
+"و الحلم في قلبي ما يمشيش"
+]
+],
+"bridge": [
+[
+"و نقول للصغار اقراو و احلمو",
+"بلادكم تستنّى فيكم تتقدّمو"
+],
+[
+"حتّى كان الطريق طويل",
+"الخطوة الأولى هي الدليل"
+]
+],
+"intro": [
+"يو... اسمعني مليح",
+"هاذي كلمة من القلب",
+"يا جماعة، اسمعو"
+],
+"outro": [
+"ما نطيحش...",
+"يا بلادي...",
+"و الحلم يكمل"
+],
+"names": [
+"{name} خويا ديما معايا في الصعيب",
+"يا {name} ما تخافش الدنيا تتبدّل",
+"و {name} يقولّي اصبر الضو قريب"
+],
+"titles": [
+"ما نطيحش",
+"يا بلادي",
+"الزوالي",
+"نوض"
+]
+}
+},
+"msa": {
+"love": {
+"groups": [
+[
+"منذُ التقينا والفؤادُ يهواكِ",
+"أسهرُ الليلَ أحدّثُ النجمَ عن ذكراكِ",
+"الكونُ دونكِ عتمةٌ والنورُ في مرآكِ",
+"أغمضُ عينيَّ فلا أرى إلّاكِ",
+"لو أعطوني الدنيا ما بدّلتُ هواكِ"
+],
+[
+"أنتِ الربيعُ يزورُ قلبَ الصحاري",
+"أنتِ القصيدةُ في دفاترِ أشعاري",
+"أخبّئُ حبّكِ في عميقِ أسراري",
+"تدورُ أيامي وأنتِ مداري",
+"يا نجمةً تضيءُ سقفَ داري"
+],
+[
+"يا وردةً تزهو على مرّ السنين",
+"في صوتكِ دفءٌ وفي عينيكِ يقين",
+"أحبّكِ حبّاً لا يُقاسُ بالموازين",
+"أنتِ الأمانُ إذا تعبتُ وأنتِ الحنين",
+"ومعكِ يزهرُ في الشتاءِ الياسمين"
+]
+],
+"hooks": [
+[
+"أحبّكِ أحبّكِ يا كلَّ الحياة",
+"أنتِ الهوى وأنتِ النجاة",
+"لو غبتِ عنّي ضاعت خطاي",
+"فكوني معي يا أحلى هواي"
+],
+[
+"يا ضوءَ عيني يا هوى عمري",
+"أنتِ الحكايةُ أنتِ سرّي",
+"معكِ الزمانُ يطيبُ ويجري",
+"وبدونكِ ضاعَ منّي قدري"
+],
+[
+"قلبي يناديكِ في كلِّ مساء",
+"يا نجمتي يا أجملَ الأسماء",
+"حبّكِ في دمي مثلُ الماء",
+"باقٍ معي حتّى الفناء"
+]
+],
+"bridge": [
+[
+"إن تغيّرَ الناسُ وتبدّلَ الزمان",
+"يبقى هواكِ في القلبِ عنوان"
+],
+[
+"أنتظرُ اللقاءَ كأنّه عيد",
+"وأكتبُ اسمكِ في نشيدي من جديد"
+]
+],
+"intro": [
+"آهٍ يا ليل",
+"يا حبيبتي اسمعي",
+"يا ليلُ يا عين"
+],
+"outro": [
+"أحبّكِ...",
+"يا كلَّ الحياة",
+"ويبقى الهوى"
+],
+"names": [
+"{name} يا نورَ عيني وضياءَ داري",
+"يا {name} اسمُكِ لحنُ أشعاري",
+"{name} يا أجملَ الأسماء"
+],
+"titles": [
+"كلّ الحياة",
+"نجمتي",
+"قصيدة حب",
+"ضوء عيني"
+]
+},
+"sad": {
+"groups": [
+[
+"رحلتَ وتركتني في الليلِ الطويل",
+"أنتظرُ والصبرُ عندي قليل",
+"دمعي على خدّي يسيلُ ويسيل",
+"أسألُ قلبي لماذا صارَ ذليل",
+"وكلُّ دربٍ بعدكَ بلا دليل"
+],
+[
+"الغربةُ أطفأت في القلبِ النار",
+"أذكرُ أمّي وأذكرُ الدار",
+"والبحرُ أخذَ الأحلامَ والأخبار",
+"أحكي للجدرانِ عن حالي والأسرار",
+"والليلُ يمضي ولا يأتي النهار"
+],
+[
+"جرحي عميقٌ كطعنةِ سكّين",
+"ضاعت سنيني وما وجدتُ اليقين",
+"يمضي الجميعُ وأبقى وحدي حزين",
+"أبتسمُ للناسِ وفي صدري أنين",
+"أينَ الليالي التي كنّا فيها فرحين"
+]
+],
+"hooks": [
+[
+"آهٍ يا ليل آهٍ يا عين",
+"فراقُكَ تركني حزين",
+"أنتظرُ عندَ البابِ سنين",
+"والقلبُ يسألُ أين، أين"
+],
+[
+"يا أمّي يا أمّي",
+"الغربةُ أثقلت همّي",
+"أحلمُ أن أعودَ لحضنكِ",
+"وأقبّلَ يديكِ يا أمّي"
+],
+[
+"يا ليلُ طالَ السهر",
+"وما عادَ في القلبِ صبر",
+"أبكي ولا يسمعُ القمر",
+"وأمضي وحيداً في السفر"
+]
+],
+"bridge": [
+[
+"وأقولُ غداً يتبدّلُ الحال",
+"لا حزنَ يدومُ ولا يدومُ المحال"
+],
+[
+"سامحني يا قلبُ على ما جرى",
+"صدّقتُ وعداً ثمَّ ضاعَ وانكسرا"
+]
+],
+"intro": [
+"آهٍ يا دنيا",
+"يا ليلُ يا عين",
+"يا حسرتي"
+],
+"outro": [
+"لماذا يا زمان...",
+"ويبقى الجرح...",
+"آهٍ يا ليل"
+],
+"names": [
+"يا {name} أينَ أنت، القلبُ ينتظر",
+"{name} اسمُكَ في قلبي لا يُمحى",
+"أذكرُكَ يا {name} في كلِّ مساء"
+],
+"titles": [
+"الليل الطويل",
+"يا أمّي",
+"الغربة",
+"لماذا يا زمان"
+]
+},
+"joy": {
+"groups": [
+[
+"الليلةَ فرحٌ والدارُ عامرةٌ بالخلّان",
+"زغردي يا أمّي وغنّي للجيران",
+"والفرحُ يشعلُ في القلوبِ النيران",
+"يا فرحةَ الأحبابِ يا عيدَ الشبّان",
+"نرقصُ حتّى الصباحِ وننسى الزمان"
+],
+[
+"جاءت العروسُ والقمرُ يضيءُ علينا",
+"والحنّاءُ في يديها والفرحُ معنا",
+"العريسُ يضحكُ سعيداً بيننا",
+"يا أمَّ العريسِ غنّي معنا",
+"الليلةُ ليلتُنا والدنيا لنا"
+],
+[
+"دقّوا الطبولَ ودعوا الفرحَ يزيد",
+"اليومُ عيدٌ وكلُّ يومٍ عيد",
+"جئنا من القريبِ ومن البعيد",
+"يا ربُّ أدم الفرحَ وزدنا من جديد",
+"الكلُّ يغنّي بصوتٍ سعيد"
+]
+],
+"hooks": [
+[
+"زغردي زغردي يا أمّي",
+"الليلةُ فرحةُ عمري",
+"مبروكٌ عليكم يا أحبابي",
+"والفرحُ يدومُ في بابي"
+],
+[
+"هلَّ العريسُ هلّ",
+"والبدرُ في الليلِ أطلّ",
+"صفّقوا صفّقوا يا ناس",
+"الليلةُ فرحٌ بلا قياس"
+],
+[
+"يا ليلي يا ليلي",
+"الفرحُ اليومَ يحلو لي",
+"نرقصُ ونغنّي الليالي",
+"يا ربُّ أدم فرحي الغالي"
+]
+],
+"bridge": [
+[
+"من المدينةِ للبحرِ وصلَ الخبر",
+"عرسُ اليومِ أجملُ من ضوءِ القمر"
+],
+[
+"يا أمَّ العروسِ أطلقي الزغاريد",
+"فرحةُ اليومِ كأحلى الأناشيد"
+]
+],
+"intro": [
+"هيّا يا جماعة",
+"صفّقوا معنا",
+"زغردي يا أمّي"
+],
+"outro": [
+"مبروك... مبروك",
+"ويدومُ الفرح",
+"يا ليلي"
+],
+"names": [
+"مبروكٌ يا {name} الليلةُ ليلتُك",
+"{name} والفرحُ في عينيكَ يلمع",
+"صفّقوا لـ{name} يا جماعة"
+],
+"titles": [
+"ليلة العمر",
+"زغردي",
+"مبروك",
+"فرحة الدار"
+]
+},
+"life": {
+"groups": [
+[
+"أصحو باكراً أطاردُ الرزقَ والآمال",
+"الفقيرُ يتعبُ والدنيا لا تعطي مجال",
+"قالوا اصبر وطالَ الصبرُ وطال",
+"في الحيِّ كبرنا نحلمُ بالمحال",
+"ورغمَ كلِّ شيءٍ أبقى صامداً كالجبال"
+],
+[
+"يا وطني يا أجملَ البلاد",
+"نحلمُ بيومٍ يفرحُ فيه الأولاد",
+"الشهادةُ في يدي والمقهى صارَ ميعاد",
+"لا أخافُ الريحَ ولا البردَ والرعاد",
+"نزرعُ الأملَ وننتظرُ الحصاد"
+],
+[
+"الدنيا تدورُ والحالُ يتغيّر",
+"من يتعبُ اليومَ غداً يكبر",
+"قلبي قويٌّ ولا يتكسّر",
+"أريدُ أن أحيا وأن أتحرّر",
+"والحلمُ في قلبي يكبرُ ويكبر"
+]
+],
+"hooks": [
+[
+"انهض انهض ولا تخف",
+"مهما اشتدَّ الريحُ لا تنحرف",
+"من يحلمُ بالحقِّ لا يسقط",
+"ووطني فينا لا يسقط"
+],
+[
+"يا وطني يا أجملَ البلاد",
+"فيكَ الحبُّ وفيكَ الأمجاد",
+"نبني بأيدينا من جديد",
+"والفجرُ آتٍ والنورُ يزيد"
+],
+[
+"لن أسقط، لن أسقط",
+"مهما عصفت بي الدنيا لن أسقط",
+"أقفُ وأعاودُ المسير",
+"والحلمُ في قلبي كبير"
+]
+],
+"bridge": [
+[
+"أقولُ للصغارِ اقرأوا واحلموا",
+"وطنُكم ينتظرُ أن تتقدّموا"
+],
+[
+"مهما يكن الطريقُ طويلا",
+"فالخطوةُ الأولى تصنعُ الدليلا"
+]
+],
+"intro": [
+"اسمعوني جيّداً",
+"هذه كلمةٌ من القلب",
+"يا جماعة اسمعوا"
+],
+"outro": [
+"لن أسقط...",
+"يا وطني...",
+"والحلمُ يكتمل"
+],
+"names": [
+"{name} أخي معي في كلِّ صعب",
+"يا {name} لا تخف الدنيا تتبدّل",
+"و{name} يقولُ اصبر فالنورُ قريب"
+],
+"titles": [
+"لن أسقط",
+"يا وطني",
+"الحلم",
+"انهض"
+]
+}
+},
+"fr": {
+"love": {
+"groups": [
+[
+"Depuis le jour où je t'ai vue, j'ai compris l'amour",
+"Je t'attends chaque soir jusqu'au lever du jour",
+"Tes yeux sont ma lumière, ma maison, mon retour",
+"Je ferme les yeux et je te vois tout autour",
+"Je ne t'échangerais pas contre le monde et ses détours"
+],
+[
+"Tu es la joie qui danse au milieu de ma vie",
+"Tu es la brise douce qui calme mes nuits",
+"Quand tu souris j'oublie tous mes soucis",
+"Avec toi le temps file et le ciel s'éclaircit",
+"Tu es écrite sur mon front, tu es ma mélodie"
+],
+[
+"Ta voix c'est une chanson qui guérit le silence",
+"Ton nom sur mes lèvres a le goût de l'enfance",
+"Je t'aime sans mesure et sans méfiance",
+"Je rêve d'une maison pleine de ta présence",
+"Près de toi mon cœur retrouve sa cadence"
+]
+],
+"hooks": [
+[
+"Je t'aime, je t'aime, je le dis sans détour",
+"Mon cœur est à toi, pour la vie, pour toujours",
+"Si tu t'éloignes je cours à ton secours",
+"Tu es mon âme, ma raison, mon amour"
+],
+[
+"Ma belle, ma vie, lumière de mes yeux",
+"Toi et moi ensemble, c'est écrit dans les cieux",
+"Les années passeront, on sera toujours deux",
+"Je t'aime aujourd'hui, demain et encore mieux"
+],
+[
+"Mon cœur bat plus fort quand j'entends ton prénom",
+"Mes jours sont plus doux quand tu es à la maison",
+"Je jure de rester, quelle que soit la saison",
+"Près de toi pour toujours, c'est ma seule raison"
+]
+],
+"bridge": [
+[
+"Si le monde change et que tout s'en va",
+"Mon amour pour toi, lui, ne changera pas"
+],
+[
+"Je t'attends à la porte quand la nuit s'allonge",
+"Et je me dis demain tu seras dans mes songes"
+]
+],
+"intro": [
+"Oh, écoute-moi",
+"La la la, oh oh",
+"Ma belle, écoute"
+],
+"outro": [
+"Je t'aime... pour toujours",
+"Mon amour, ma vie",
+"Et tu restes dans mon cœur"
+],
+"names": [
+"{name}, lumière de ma maison et de mes yeux",
+"{name}, j'écris ton nom sur tous les murs",
+"Pour toi {name}, mon cœur bat depuis toujours"
+],
+"titles": [
+"Pour toujours",
+"Lumière de mes yeux",
+"Ma raison",
+"Mon cœur est à toi"
+]
+},
+"sad": {
+"groups": [
+[
+"Tu es partie et me voilà seul dans la nuit",
+"J'attends ton ombre et le temps me fuit",
+"Les larmes coulent et personne ne le dit",
+"Je demande à mon cœur pourquoi il s'est enfui",
+"Chaque jour je crois que tu reviens, puis plus aucun bruit"
+],
+[
+"L'exil a éteint le feu que je portais",
+"Je pense au quartier et aux amis que j'aimais",
+"Maman pardonne-moi pour tout ce que j'ai fait",
+"La mer a pris mes rêves et ne les rend jamais",
+"Je parle aux murs de mes nuits et de mes regrets"
+],
+[
+"Mon cœur est blessé, profonde est la blessure",
+"Mes années se perdent, plus rien n'est sûr",
+"Chacun s'en va et moi je reste au pied du mur",
+"Je souris aux gens mais je pleure dans l'ombre obscure",
+"Où sont les jours où la vie était pure"
+]
+],
+"hooks": [
+[
+"Pourquoi, pourquoi le temps",
+"A pris ceux que j'aimais tant",
+"Je pleure la nuit, personne n'entend",
+"Mon cœur est las depuis longtemps"
+],
+[
+"Oh la nuit, oh mes yeux",
+"Ton départ m'a laissé malheureux",
+"J'attends à la porte, silencieux",
+"Et mon cœur se demande pourquoi les adieux"
+],
+[
+"Maman, maman",
+"L'exil pèse sur moi tout le temps",
+"Je rêve de revenir comme avant",
+"Et d'embrasser tes mains, maman"
+]
+],
+"bridge": [
+[
+"Je me dis demain tout va changer",
+"Aucune peine ne peut toujours durer"
+],
+[
+"Pardonne-moi mon cœur pour ce qui s'est passé",
+"J'ai cru à des promesses qui se sont envolées"
+]
+],
+"intro": [
+"Oh... oh la vie",
+"Oh la nuit",
+"Si seulement..."
+],
+"outro": [
+"Pourquoi...",
+"Et la blessure reste...",
+"Oh la nuit"
+],
+"names": [
+"{name}, où es-tu ? Mon cœur t'attend encore",
+"{name}, ton nom ne s'efface pas",
+"Je pense à toi {name} chaque soir"
+],
+"titles": [
+"Pourquoi",
+"Maman",
+"L'exil",
+"La longue nuit"
+]
+},
+"joy": {
+"groups": [
+[
+"Ce soir c'est la fête, la maison est illuminée",
+"Maman lance les youyous, toute la rue est invitée",
+"La darbouka frappe, la salle est enflammée",
+"Amis et voisins, la famille est rassemblée",
+"On danse jusqu'au matin, la nuit est enchantée"
+],
+[
+"La mariée arrive, la lune brille pour nous",
+"Le henné sur ses mains, la joie est avec nous",
+"Le marié sourit, il est fier devant nous",
+"Mère du marié, viens chanter avec nous",
+"Cette nuit est à nous, le monde est à nous"
+],
+[
+"Tapez la darbouka, que la joie ne s'arrête",
+"Aujourd'hui c'est la fête, chaque jour est une fête",
+"Venus de près, venus de loin, tous à la fête",
+"Que Dieu garde la joie au-dessus de nos têtes",
+"Tout le monde chante et danse, c'est la fête"
+]
+],
+"hooks": [
+[
+"Youyou, youyou, maman",
+"Ce soir notre joie est si grande",
+"Félicitations à vous, nos amis",
+"Que le bonheur reste dans nos vies"
+],
+[
+"Le voilà, le voilà, le marié",
+"Et la mariée comme la lune est arrivée",
+"Tapez des mains, tapez, tout le quartier",
+"Ce soir c'est la fête, on va tout donner"
+],
+[
+"Oh la nuit, la la li",
+"La joie aujourd'hui me sourit",
+"On danse et on chante toute la nuit",
+"Que le bonheur reste ici"
+]
+],
+"bridge": [
+[
+"De la ville à la mer la nouvelle a couru",
+"Une fête comme ça, on n'en a jamais vu"
+],
+[
+"Mère de la mariée, lance tes youyous",
+"Ce soir la joie est plus belle que tout"
+]
+],
+"intro": [
+"Allez tout le monde !",
+"Tapez des mains avec nous",
+"Youyou !"
+],
+"outro": [
+"Félicitations !",
+"Et que la fête continue",
+"La la li"
+],
+"names": [
+"Félicitations {name}, cette nuit est à toi",
+"{name}, la joie brille dans tes yeux",
+"Applaudissez {name}, tout le monde !"
+],
+"titles": [
+"La nuit de ma vie",
+"Youyou",
+"Félicitations",
+"La fête du quartier"
+]
+},
+"life": {
+"groups": [
+[
+"Je me lève tôt, je cours derrière mon pain",
+"Le pauvre se fatigue et personne ne lui tend la main",
+"On m'a dit patiente, mais j'attends en vain",
+"Dans le quartier on grandit en rêvant de demain",
+"Et malgré tout je reste debout sur mon chemin"
+],
+[
+"Mon pays, ma mère, terre de ma liberté",
+"On rêve d'un jour où les jeunes pourront rester",
+"Le diplôme en main et le café pour passer les journées",
+"Je ne crains ni le vent ni l'orage annoncé",
+"On sème l'espoir en attendant l'été"
+],
+[
+"Le monde tourne et le jour va revenir",
+"Celui qui travaille aujourd'hui demain va grandir",
+"Mon cœur est solide, il ne va pas fléchir",
+"Je veux vivre, je veux être libre, je veux réussir",
+"Et le rêve dans mon cœur ne cesse de grandir"
+]
+],
+"hooks": [
+[
+"Lève-toi, lève-toi, n'aie pas peur",
+"Le monde est dur mais garde ton cœur",
+"Celui qui rêve juste ne tombe pas",
+"Et notre pays vit en nous, il ne meurt pas"
+],
+[
+"Mon pays, ma plus belle terre",
+"En toi l'amour, en toi la lumière",
+"On bâtit de nos mains, pierre après pierre",
+"Et l'aube arrive sur nos frontières"
+],
+[
+"Je ne tomberai pas, non",
+"Même si le vent souffle à l'horizon",
+"Je me relève et je reprends le pas",
+"Le rêve dans mon cœur ne s'éteindra pas"
+]
+],
+"bridge": [
+[
+"Je dis aux petits : lisez, rêvez",
+"Votre pays attend que vous avanciez"
+],
+[
+"Même si la route est longue devant moi",
+"Le premier pas montre déjà la voie"
+]
+],
+"intro": [
+"Écoute bien",
+"C'est un message du cœur",
+"Yo, écoutez-moi"
+],
+"outro": [
+"Je ne tomberai pas...",
+"Mon pays...",
+"Et le rêve continue"
+],
+"names": [
+"{name}, mon frère, toujours là dans les jours durs",
+"{name}, n'aie pas peur, le monde va changer",
+"Et {name} me dit patience, la lumière est proche"
+],
+"titles": [
+"Debout",
+"Mon pays",
+"Le rêve",
+"Lève-toi"
+]
+}
+},
+"en": {
+"love": {
+"groups": [
+[
+"Since the day I saw you, everything feels right",
+"I stay up talking to the moon about you every night",
+"The world without you is darker, you're my only light",
+"I close my eyes and I can hold you tight",
+"I wouldn't trade you for the stars, not for all the world's delight"
+],
+[
+"You're the joy that dances through my every day",
+"You're the gentle breeze that blows my fears away",
+"When you smile at me I forget what I wanted to say",
+"With you the hours run like children out to play",
+"You're written in my stars, you're the words I pray"
+],
+[
+"Your voice is like a song that's calling me home",
+"Your name upon my lips, I'll never feel alone",
+"I love you without measure, more than I have known",
+"I dream of a little house we'll make our own",
+"Beside you every heartbeat finds its tone"
+]
+],
+"hooks": [
+[
+"I love you, I love you, I swear it's true",
+"My heart is yours and my life is too",
+"If you walk away I'll come running to you",
+"You're my soul, my reason, my everything new"
+],
+[
+"My darling, my life, the light in my eyes",
+"You and me together, written in the skies",
+"The years may pass but our love never dies",
+"I'll love you today and every sunrise"
+],
+[
+"My heart beats faster when I hear your name",
+"My days are sweeter, never the same",
+"I swear I'll stay through the wind and the rain",
+"Close to you forever, that's my only aim"
+]
+],
+"bridge": [
+[
+"If the world turns over and the people change",
+"My love for you will still remain"
+],
+[
+"I wait by the door when the night grows long",
+"And I tell myself tomorrow you'll be in my song"
+]
+],
+"intro": [
+"Oh, listen to me",
+"La la la, oh oh",
+"My love, listen"
+],
+"outro": [
+"I love you... forever",
+"My love, my life",
+"And you stay in my heart"
+],
+"names": [
+"{name}, the light of my home and my eyes",
+"{name}, I write your name on every wall",
+"For you {name}, my heart has always beat"
+],
+"titles": [
+"Forever",
+"Light of My Eyes",
+"My Reason",
+"My Heart Is Yours"
+]
+},
+"sad": {
+"groups": [
+[
+"You left and now I'm here alone",
+"I wait for your shadow but the time has flown",
+"The tears keep falling and no one's ever known",
+"I ask my heart why it turned to stone",
+"Every day I think you're coming back, but you're gone"
+],
+[
+"So far from home, I can't feel it anymore",
+"I think of my street and the old corner store",
+"Mama, forgive me for all I've done before",
+"The sea took my dreams and washed them off the shore",
+"I talk to the walls like I'm knocking on a door"
+],
+[
+"My heart is wounded, deep is the pain",
+"My years are lost, all my hopes in vain",
+"Everyone's leaving and I still remain",
+"I smile for the people but I cry in the rain",
+"Where are the days when we laughed again and again"
+]
+],
+"hooks": [
+[
+"Why, oh why, oh time",
+"You took the ones that I called mine",
+"I cry at night, no one hears my rhyme",
+"My heart is tired, it's out of time"
+],
+[
+"Oh the night, oh my eyes",
+"Your leaving left me with goodbyes",
+"I wait at the door under silent skies",
+"And my heart keeps asking why, oh why"
+],
+[
+"Mama, oh mama",
+"I miss your voice, I miss your arms",
+"I dream of coming home again",
+"To kiss your hands and ease the pain"
+]
+],
+"bridge": [
+[
+"I tell myself tomorrow things will change",
+"No sorrow lasts, no pain can stay"
+],
+[
+"Forgive me heart for what I let go",
+"I believed in promises that weren't so"
+]
+],
+"intro": [
+"Oh... oh life",
+"Oh the night",
+"If only..."
+],
+"outro": [
+"Why...",
+"And the wound remains...",
+"Oh the night"
+],
+"names": [
+"{name}, where are you? My heart still waits",
+"{name}, your name will never fade",
+"I think of you {name} every night"
+],
+"titles": [
+"Why",
+"Mama",
+"Far From Home",
+"The Long Night"
+]
+},
+"joy": {
+"groups": [
+[
+"Tonight we celebrate, the house is full of light",
+"Mama sings with joy, the whole street feels alright",
+"The drums are beating, the hall is burning bright",
+"Friends and neighbors here, together we unite",
+"We'll dance until the morning, what a magic night"
+],
+[
+"Here comes the bride, she's shining like the moon",
+"Henna on her hands, the music's in tune",
+"The groom is smiling, they'll be married soon",
+"Mother of the groom, come sing us a tune",
+"This night is ours, from midnight to noon"
+],
+[
+"Beat the drum and let the joy stay",
+"Today's a holiday, every day's a holiday",
+"From near and far they came along the way",
+"May God keep this joy with us every day",
+"Everybody's singing, clapping hands, hooray"
+]
+],
+"hooks": [
+[
+"Sing it loud, mama, sing",
+"Tonight our joy is everything",
+"Congratulations, friends of mine",
+"May happiness forever shine"
+],
+[
+"Here he comes, here comes the groom",
+"And the bride is like the moon in bloom",
+"Clap your hands, clap all around the room",
+"Tonight we party, no more gloom"
+],
+[
+"Oh the night, la la li",
+"Joy today is smiling at me",
+"We dance and sing so happily",
+"May this joy stay here with me"
+]
+],
+"bridge": [
+[
+"From the city to the sea the news has spread",
+"Never was a party like this, everyone said"
+],
+[
+"Mother of the bride, let your voice ring",
+"This is the night when hearts can sing"
+]
+],
+"intro": [
+"Come on everybody!",
+"Clap your hands with us",
+"Let's go!"
+],
+"outro": [
+"Congratulations!",
+"And the party goes on",
+"La la li"
+],
+"names": [
+"Congratulations {name}, this night is yours",
+"{name}, the joy is shining in your eyes",
+"Everybody, clap your hands for {name}!"
+],
+"titles": [
+"Night of My Life",
+"Sing It Loud",
+"Congratulations",
+"Neighborhood Party"
+]
+},
+"life": {
+"groups": [
+[
+"I wake up early, I chase my bread every day",
+"The poor keep working and the world won't pay",
+"They told me be patient, but the patience wore away",
+"In the neighborhood we grew up dreaming of a way",
+"And through it all I'm standing, I'm here to stay"
+],
+[
+"My country, my mother, my beautiful land",
+"I dream of a day when the young can stand",
+"Diploma in my hand but no job at hand",
+"I'm not afraid of storms or of shifting sand",
+"We plant our hope and we build it by hand"
+],
+[
+"The world keeps turning and the tides will flow",
+"Who works today, tomorrow's gonna grow",
+"My heart is strong, it won't let go",
+"I want to live, I want to be free, I want to glow",
+"And the dream in my heart keeps burning slow"
+]
+],
+"hooks": [
+[
+"Get up, get up, don't be afraid",
+"The world is hard but don't you fade",
+"Who dreams of justice will never fall",
+"Our country lives in us, after all"
+],
+[
+"My country, my beautiful land",
+"In you there's love, in you we stand",
+"We'll build again with our own hands",
+"And the dawn will rise across the sands"
+],
+[
+"I won't fall, no, I won't fall",
+"Even if the wind blows against the wall",
+"I'll stand back up and give it all",
+"The dream in my heart is standing tall"
+]
+],
+"bridge": [
+[
+"I tell the young ones: read and dream",
+"Your land is waiting, you're the team"
+],
+[
+"Even if the road is long ahead",
+"The first step is the light we're led"
+]
+],
+"intro": [
+"Listen up",
+"This one's from the heart",
+"Yo, hear me out"
+],
+"outro": [
+"I won't fall...",
+"My country...",
+"And the dream goes on"
+],
+"names": [
+"{name}, my brother, always there when it's hard",
+"{name}, don't be afraid, the world will change",
+"And {name} tells me patience, the light is near"
+],
+"titles": [
+"I Won't Fall",
+"My Country",
+"The Dream",
+"Get Up"
+]
+}
+}
+}

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <!-- llama.cpp loads its CPU backend variants from the native library directory -->
-    <application android:extractNativeLibs="true" tools:replace="android:extractNativeLibs" />
+    <!-- Offline edition: the app cannot reach the Internet at all (no permission), so nothing can ever be sent. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
 </manifest>

@@ -137,7 +137,7 @@ fun AppRoot(player: PlayerConnection, openSongRequest: String?, onOpenSongHandle
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            AnimatedVisibility(!online, enter = fadeIn(), exit = fadeOut()) {
+            AnimatedVisibility(!online && !com.aimusicmaster.app.BuildConfig.OFFLINE, enter = fadeIn(), exit = fadeOut()) {
                 Text(
                     stringResource(R.string.offline_banner),
                     modifier = Modifier.fillMaxWidth().background(Color(0xFF7F1D1D)).statusBarsPadding().padding(8.dp),

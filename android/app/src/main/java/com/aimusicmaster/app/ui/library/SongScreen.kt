@@ -156,7 +156,7 @@ fun SongScreen(
                     tracker.launch(s.title + " (v2)") { repo.regenerate(s.id) }
                 }
                 Action(Icons.Filled.UnfoldMore, stringResource(R.string.extend)) { showExtend = true }
-                Action(Icons.Filled.Download, stringResource(R.string.download_mp3)) {
+                Action(Icons.Filled.Download, stringResource(if (s.audioUrl.endsWith(".m4a")) R.string.download_m4a else R.string.download_mp3)) {
                     askNotifications()
                     DownloadWorker.enqueue(context, repo.audioUrl(s, "mp3"), s.title, "mp3")
                     info = context.getString(R.string.download_started)

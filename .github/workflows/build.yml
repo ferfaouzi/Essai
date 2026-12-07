@@ -62,12 +62,12 @@ jobs:
           VERSION_CODE: ${{ github.run_number }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug assembleRelease
+          ./gradlew --no-daemon testOnlineDebugUnitTest lintOnlineDebug assembleOnlineDebug assembleOnlineRelease
       - name: Collect APKs
         run: |
           mkdir -p out
-          cp android/app/build/outputs/apk/release/*.apk out/AIMusicMaster-release.apk
-          cp android/app/build/outputs/apk/debug/*.apk out/AIMusicMaster-debug.apk
+          cp android/app/build/outputs/apk/online/release/*.apk out/AIMusicMaster-online-release.apk
+          cp android/app/build/outputs/apk/online/debug/*.apk out/AIMusicMaster-online-debug.apk
           ls -la out
       - uses: actions/upload-artifact@v4
         continue-on-error: true  # the account's artifact quota can be full; APKs are also published as a release
@@ -91,12 +91,14 @@ jobs:
           prerelease: true
           files: out/*.apk
           body: |
-            Installable APKs built from ${{ github.sha }}.
-            - AIMusicMaster-release.apk: optimized release build (Android 10+)
-            - AIMusicMaster-debug.apk: debug build (can be installed next to the release)
+            Installable APKs built from ${{ github.sha }} (Android 10 to 16).
+            - AIMusicMaster-Offline-release.apk: 100% offline edition, signed. AI lyrics model built in (no download,
+              no account, no key, no Internet permission), music composed on the phone. Added by the "offline" job.
+            - AIMusicMaster-online-release.apk: online edition (server mode, or your own Claude/ElevenLabs keys for sung vocals)
+            - AIMusicMaster-online-debug.apk: debug build of the online edition
 
   e2e:
-    name: Emulator end-to-end (Android 10)
+    name: Emulator end-to-end, online edition (Android 10)
     runs-on: ubuntu-latest
     needs: android
     timeout-minutes: 45
@@ -139,7 +141,7 @@ jobs:
           working-directory: android
           script: |
             chmod +x gradlew
-            ./gradlew --no-daemon connectedDebugAndroidTest || (find app/build/outputs/androidTest-results -name '*.xml' -exec cat {} \; | head -c 80000; adb logcat -d -t 400 '*:W'; exit 1)
+            ./gradlew --no-daemon connectedOnlineDebugAndroidTest || (find app/build/outputs/androidTest-results -name '*.xml' -exec cat {} \; | head -c 80000; adb logcat -d -t 400 '*:W'; exit 1)
       - name: Backend log
         if: always()
         run: tail -n 150 backend.log
@@ -152,3 +154,134 @@ jobs:
             android/app/build/reports/androidTests/
             android/app/build/outputs/androidTest-results/
             backend.log
+
+  offline:
+    name: Offline edition (model, release APK, model smoke run)
+    runs-on: ubuntu-latest
+    needs: android
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/model
+          key: qwen3-1.7b-q4_k_m-v1
+      - name: Bundle the AI model (checksum verified)
+        run: bash tools/ci/fetch-model.sh "$RUNNER_TEMP/model" arm64-v8a
+      - name: Release keystore (optional, from repository secrets)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > $RUNNER_TEMP/release.jks
+            echo "RELEASE_STORE_FILE=$RUNNER_TEMP/release.jks" >> $GITHUB_ENV
+          fi
+      - name: Build signed offline release APK
+        working-directory: android
+        env:
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+          LLM_PROMPT_DIR: ${{ runner.temp }}/prompts
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon testOnlineDebugUnitTest --tests '*OfflineWriterTest*' assembleOfflineRelease
+      - name: Check the APK (size, model inside, no Internet permission, signature)
+        run: |
+          APK=$(ls android/app/build/outputs/apk/offline/release/*.apk)
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          SIZE=$(stat -c %s "$APK"); echo "APK size: $((SIZE / 1048576)) MB"
+          [ "$SIZE" -lt 1610612736 ] || { echo "APK larger than 1.5 GB"; exit 1; }
+          unzip -l "$APK" | grep -E "lib/arm64-v8a/(libaimm_model|libaimm_llm|libllama|libggml)" 
+          unzip -l "$APK" | grep -q "lib/arm64-v8a/libaimm_model.so" || { echo "model missing from APK"; exit 1; }
+          if $BT/aapt2 dump permissions "$APK" | grep -q "android.permission.INTERNET"; then echo "INTERNET permission present"; exit 1; fi
+          $BT/aapt2 dump permissions "$APK"
+          $BT/apksigner verify --print-certs "$APK" | head -5
+          mkdir -p out && cp "$APK" out/AIMusicMaster-Offline-release.apk
+      - name: Model smoke run on Linux (the app's real prompts and grammars)
+        run: bash tools/ci/llm-smoke.sh "$MODEL_PATH" "$RUNNER_TEMP/prompts" | tee llm-smoke.txt
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        if: always()
+        with:
+          name: offline-reports
+          path: llm-smoke.txt
+      - name: Publish the offline APK in the GitHub release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          prerelease: true
+          files: out/AIMusicMaster-Offline-release.apk
+
+  e2e-offline:
+    name: Emulator, offline edition (Android ${{ matrix.android }})
+    runs-on: ubuntu-latest
+    needs: android
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api: 29
+            android: "10"
+            target: default
+          - api: 33
+            android: "13"
+            target: google_apis
+          - api: 36
+            android: "16"
+            target: google_apis
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/node_modules /usr/local/share/boost && df -h /
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/model
+          key: qwen3-1.7b-q4_k_m-v1
+      - name: Bundle the AI model (checksum verified)
+        run: bash tools/ci/fetch-model.sh "$RUNNER_TEMP/model" x86_64
+      - name: Build the offline debug APK and its tests (x86_64)
+        working-directory: android
+        env:
+          DEBUG_ABI: x86_64
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleOfflineDebug assembleOfflineDebugAndroidTest
+          ls -la app/build/outputs/apk/offline/debug/ app/build/outputs/apk/androidTest/offline/debug/
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Airplane mode, full flow with the real model, reboot, check again
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: ${{ matrix.target }}
+          ram-size: 4096M
+          disk-size: 8G
+          cores: 4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none -no-snapshot
+          working-directory: android
+          script: bash ../tools/ci/offline-e2e.sh ../offline-e2e-${{ matrix.api }}.txt
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        if: always()
+        with:
+          name: offline-e2e-${{ matrix.api }}
+          path: offline-e2e-${{ matrix.api }}.txt

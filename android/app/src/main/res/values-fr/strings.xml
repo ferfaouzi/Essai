@@ -41,8 +41,11 @@
     <string name="delete_local_data">Effacer les chansons et clés locales</string>
     <string name="delete_local_q">Effacer toutes les données locales ?</string>
     <string name="delete_local_text">Toutes les chansons, paroles et clés API stockées dans l\'application seront définitivement supprimées. Les chansons déjà enregistrées dans votre dossier Musique sont conservées.</string>
+    <string name="delete_offline_data">Effacer toutes les chansons et paroles</string>
+    <string name="delete_offline_text">Toutes les chansons et paroles stockées dans l\'application seront définitivement supprimées. Les chansons déjà enregistrées dans votre dossier Musique sont conservées.</string>
     <string name="delete_song_q">Supprimer cette chanson ?</string>
     <string name="display_name">Nom</string>
+    <string name="download_m4a">Télécharger M4A</string>
     <string name="download_mp3">MP3</string>
     <string name="download_started">Téléchargement lancé : le fichier va dans Musique/AI Music Master</string>
     <string name="download_wav">WAV</string>
@@ -143,6 +146,7 @@
     <string name="music_key">Tonalité / maqâm</string>
     <string name="music_style">Style musical</string>
     <string name="music_style_hint">ex. mezoued tunisien, gasba, saxophone, batterie moderne, voix masculine puissante</string>
+    <string name="my_data">Mes données</string>
     <string name="names_hint">Sarra, Amine, Yamina</string>
     <string name="names_to_include">Prénoms à inclure (séparés par des virgules)</string>
     <string name="no">non</string>
@@ -153,7 +157,17 @@
     <string name="notif_generating">Génération de votre chanson…</string>
     <string name="notif_song_failed">Échec de la génération</string>
     <string name="notif_song_ready">Votre chanson est prête 🎶</string>
+    <string name="offline_ai_checking">Vérification du modèle IA…</string>
+    <string name="offline_ai_low_ram">Ce téléphone a %1$s Go de RAM : pas assez pour l\'IA des paroles (3 Go nécessaires). Le parolier local est utilisé à la place.</string>
+    <string name="offline_ai_ready">IA des paroles : %1$s, installée et prête sur ce téléphone.</string>
+    <string name="offline_ai_unavailable">IA des paroles indisponible (%1$s). Le parolier local est utilisé à la place.</string>
+    <string name="offline_ai_writing">L\'IA du téléphone écrit…</string>
     <string name="offline_banner">Vous êtes hors ligne. La génération continue sur le serveur.</string>
+    <string name="offline_engine">Moteur sur le téléphone</string>
+    <string name="offline_lyricist_fallback">Secours : un parolier intégré (banque de phrases en tunisien, arabe, français et anglais, sans IA) fonctionne sur tous les téléphones.</string>
+    <string name="offline_music_engine">Musique : composée et synthétisée sur le téléphone (rythmes, maqams, instruments). Pas de voix chantée : la mélodie est jouée par un instrument.</string>
+    <string name="offline_no_internet">100 % hors ligne : pas d\'Internet, pas de compte, pas de clé API. Fonctionne en mode avion.</string>
+    <string name="offline_studio_note">La musique est composée sur votre téléphone, sans voix chantée : la mélodie est jouée par un instrument et vos paroles sont enregistrées avec la chanson.</string>
     <string name="ok">OK</string>
     <string name="open_song">Ouvrir la chanson</string>
     <string name="outro_length">Durée de l\'outro</string>
@@ -164,6 +178,7 @@
     <string name="preparing">Préparation…</string>
     <string name="privacy_note">Les clés IA restent sur votre serveur et ne sont jamais dans l\'application. Les chansons sont stockées dans votre compte sur le serveur.</string>
     <string name="privacy_note_local">Mode autonome : vos clés sont chiffrées sur ce téléphone et ne sont jamais incluses dans l\'application. Les chansons sont stockées dans l\'application, sur ce téléphone.</string>
+    <string name="privacy_note_offline">Édition hors ligne : tout reste sur ce téléphone. L\'application n\'envoie jamais vos paroles, chansons ou données nulle part.</string>
     <string name="pro_controls">Réglages professionnels</string>
     <string name="production">Production</string>
     <string name="production_brief">Brief de production</string>

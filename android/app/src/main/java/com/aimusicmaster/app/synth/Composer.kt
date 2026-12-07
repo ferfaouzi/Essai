@@ -15,6 +15,8 @@ data class SongSpec(
     val mood: String = "",
     val intensity: Int = 60,
     val seed: Int = 1,
+    /** false = rhythm track: percussion, bass and light harmony, no lead melody. */
+    val melody: Boolean = true,
 )
 
 data class NoteEvent(val start: Int, val inst: Inst, val pitch: Float, val dur: Float, val vel: Float, val pan: Float)
@@ -148,7 +150,7 @@ class Composer(private val spec: SongSpec) {
         // ---------------- harmony ----------------
         harmony(kind, startStep, bars, prog, e)
         // ---------------- melody ----------------
-        melody(sec, startStep, bars, e, first)
+        if (spec.melody) melody(sec, startStep, bars, e, first)
     }
 
     private fun addUserPercussion(lanes: MutableMap<Inst, String>) {

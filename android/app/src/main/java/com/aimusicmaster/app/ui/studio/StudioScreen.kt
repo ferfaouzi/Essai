@@ -29,6 +29,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -220,6 +221,10 @@ fun StudioScreen(tracker: GenerationTracker, onOpenSong: (String) -> Unit) {
             ) {
                 askNotifications()
                 vm.generate(tracker)
+            }
+            if (com.aimusicmaster.app.BuildConfig.OFFLINE) {
+                Text(stringResource(R.string.offline_studio_note), style = MaterialTheme.typography.bodySmall, color = Gold,
+                    modifier = Modifier.testTag("offline_studio_note"))
             }
             Text(stringResource(if (App.instance.session.isLocal) R.string.background_note_local else R.string.background_note), style = MaterialTheme.typography.bodySmall, color = TextDim)
         }

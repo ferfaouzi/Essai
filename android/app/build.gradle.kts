@@ -72,6 +72,8 @@ android {
             signingConfig = signingConfigs.getByName("release")
         }
         debug {
+            // CI emulator tests: only package the emulator's ABI (keeps the 1.1 GB model in one copy)
+            System.getenv("DEBUG_ABI")?.let { abi -> ndk { abiFilters += abi } }
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
         }
@@ -86,7 +88,15 @@ android {
         compose = true
         buildConfig = true
     }
-    packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+    packaging {
+        resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        jniLibs {
+            // Native libs are extracted at install: llama.cpp loads its CPU backend variants from that folder and
+            // the offline edition's AI model (lib/<abi>/libaimm_model.so, a GGUF file) is memory-mapped from there.
+            useLegacyPackaging = true
+            keepDebugSymbols += "**/libaimm_model.so"
+        }
+    }
     lint {
         abortOnError = false
         textReport = true

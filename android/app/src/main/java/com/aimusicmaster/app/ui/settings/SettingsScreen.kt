@@ -68,7 +68,13 @@ fun SettingsScreen(onLoggedOut: () -> Unit) {
                 SectionTitle(stringResource(R.string.app_language))
                 LanguageChips()
             }
-            if (local) {
+            if (BuildConfig.OFFLINE) {
+                OfflineEngineCard()
+                PremiumCard {
+                    SectionTitle(stringResource(R.string.my_data))
+                    TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.delete_offline_data), color = ErrorRed) }
+                }
+            } else if (local) {
                 StandaloneKeysCard()
                 PremiumCard {
                     SectionTitle(stringResource(R.string.account))
@@ -121,7 +127,11 @@ fun SettingsScreen(onLoggedOut: () -> Unit) {
             PremiumCard {
                 SectionTitle(stringResource(R.string.about))
                 Text(stringResource(R.string.version_value, BuildConfig.VERSION_NAME), color = TextDim)
-                Text(stringResource(if (local) R.string.privacy_note_local else R.string.privacy_note), color = TextDim, style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(when {
+                    BuildConfig.OFFLINE -> R.string.privacy_note_offline
+                    local -> R.string.privacy_note_local
+                    else -> R.string.privacy_note
+                }), color = TextDim, style = MaterialTheme.typography.bodySmall)
             }
         }
     }
@@ -130,12 +140,16 @@ fun SettingsScreen(onLoggedOut: () -> Unit) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(if (local) R.string.delete_local_q else R.string.delete_account_q)) },
-            text = { Text(stringResource(if (local) R.string.delete_local_text else R.string.delete_account_text)) },
+            text = { Text(stringResource(when {
+                BuildConfig.OFFLINE -> R.string.delete_offline_text
+                local -> R.string.delete_local_text
+                else -> R.string.delete_account_text
+            })) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
                     scope.launch {
-                        app.repo.deleteAccount().onSuccess { onLoggedOut() }
+                        app.repo.deleteAccount().onSuccess { if (BuildConfig.OFFLINE) app.repo.libraryChanged() else onLoggedOut() }
                             .onFailure { error = (it as? ApiException)?.code ?: "unknown" }
                     }
                 }) { Text(stringResource(R.string.delete), color = ErrorRed) }

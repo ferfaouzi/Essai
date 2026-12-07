@@ -14,6 +14,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.aimusicmaster.app.App
+import com.aimusicmaster.app.BuildConfig
 import com.aimusicmaster.app.R
 
 /**
@@ -52,7 +53,7 @@ class LocalGenerationWorker(context: Context, params: WorkerParameters) : Corout
             val req = OneTimeWorkRequestBuilder<LocalGenerationWorker>()
                 .setInputData(workDataOf(KEY_JOB to jobId))
                 .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
-                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(if (BuildConfig.OFFLINE) NetworkType.NOT_REQUIRED else NetworkType.CONNECTED).build())
                 .build()
             WorkManager.getInstance(context).enqueueUniqueWork(name(jobId), ExistingWorkPolicy.KEEP, req)
         }
