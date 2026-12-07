@@ -12,6 +12,8 @@ import com.aimusicmaster.app.data.ApiClient
 import com.aimusicmaster.app.data.NetworkMonitor
 import com.aimusicmaster.app.data.Repository
 import com.aimusicmaster.app.data.SessionStore
+import com.aimusicmaster.app.local.LocalEngine
+import com.aimusicmaster.app.local.LocalMusicApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -27,6 +29,9 @@ class App : Application(), ImageLoaderFactory {
         private set
     lateinit var network: NetworkMonitor
         private set
+    /** Standalone mode engine ("the server inside the app"), created on first use. */
+    val local: LocalEngine by lazy { LocalEngine(this, client.http) }
+    private val localApi: LocalMusicApi by lazy { LocalMusicApi(this, local) }
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onCreate() {
@@ -36,11 +41,11 @@ class App : Application(), ImageLoaderFactory {
         session = SessionStore(this)
         // Session must be ready before the first screen decides between login and studio (tiny file, fast).
         runBlocking { session.load() }
-        client = ApiClient(session)
+        client = ApiClient(session) { localApi }
         repo = Repository(client, session)
         network = NetworkMonitor(this)
         createChannels()
-        appScope.launch { CrashReporter.uploadPending(this@App, repo) }
+        appScope.launch { if (!session.isLocal) CrashReporter.uploadPending(this@App, repo) }
     }
 
     private fun createChannels() {

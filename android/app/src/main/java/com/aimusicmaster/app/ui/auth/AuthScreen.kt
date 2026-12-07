@@ -16,6 +16,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -119,6 +120,12 @@ fun AuthScreen(onLoggedIn: () -> Unit) {
         TextButton(onClick = { register = !register; error = null }) {
             Text(stringResource(if (register) R.string.have_account else R.string.no_account))
         }
+
+        OutlinedButton(onClick = { scope.launch { app.session.enterLocalMode(); onLoggedIn() } }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.use_standalone), textAlign = TextAlign.Center)
+        }
+        Text(stringResource(R.string.standalone_explainer), color = TextDim, style = MaterialTheme.typography.bodySmall,
+            textAlign = TextAlign.Center)
 
         TextButton(onClick = { showServer = !showServer }) { Text(stringResource(R.string.server_settings)) }
         if (showServer) {

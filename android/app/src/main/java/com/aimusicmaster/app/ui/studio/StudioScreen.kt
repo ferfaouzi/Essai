@@ -221,7 +221,7 @@ fun StudioScreen(tracker: GenerationTracker, onOpenSong: (String) -> Unit) {
                 askNotifications()
                 vm.generate(tracker)
             }
-            Text(stringResource(R.string.background_note), style = MaterialTheme.typography.bodySmall, color = TextDim)
+            Text(stringResource(if (App.instance.session.isLocal) R.string.background_note_local else R.string.background_note), style = MaterialTheme.typography.bodySmall, color = TextDim)
         }
     }
 }

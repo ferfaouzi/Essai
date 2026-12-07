@@ -24,6 +24,7 @@ import androidx.work.workDataOf
 import com.aimusicmaster.app.App
 import com.aimusicmaster.app.R
 import com.aimusicmaster.app.ui.MainActivity
+import com.aimusicmaster.app.util.LocalAudio
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -131,9 +132,16 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val name = inputData.getString(KEY_NAME) ?: "song"
         val format = inputData.getString(KEY_FORMAT) ?: "mp3"
         val ctx = applicationContext
-        val mime = if (format == "wav") "audio/wav" else "audio/mpeg"
+        val local = if (LocalAudio.isLocal(url)) {
+            try { LocalAudio.export(ctx, url, format) } catch (e: Exception) {
+                JobWatchWorker.notify(ctx, url.hashCode(), ctx.getString(R.string.notif_download_failed), name, null)
+                return@withContext Result.failure()
+            }
+        } else null
+        val ext = local?.second ?: format
+        val mime = local?.third ?: if (format == "wav") "audio/wav" else "audio/mpeg"
         val values = ContentValues().apply {
-            put(MediaStore.Audio.Media.DISPLAY_NAME, "$name.$format")
+            put(MediaStore.Audio.Media.DISPLAY_NAME, "$name.$ext")
             put(MediaStore.Audio.Media.MIME_TYPE, mime)
             put(MediaStore.Audio.Media.RELATIVE_PATH, Environment.DIRECTORY_MUSIC + "/AI Music Master")
             put(MediaStore.Audio.Media.IS_PENDING, 1)
@@ -142,16 +150,22 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val uri = resolver.insert(MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), values)
             ?: return@withContext Result.failure()
         try {
-            App.instance.client.http.newCall(Request.Builder().url(url).build()).execute().use { resp ->
-                if (!resp.isSuccessful) throw IOException("http ${resp.code}")
-                val body = resp.body ?: throw IOException("empty body")
-                resolver.openOutputStream(uri)?.use { out -> body.byteStream().copyTo(out) }
+            if (local != null) {
+                resolver.openOutputStream(uri)?.use { out -> local.first.inputStream().use { it.copyTo(out) } }
                     ?: throw IOException("cannot open output")
+                if (local.first.parentFile?.name == "export") local.first.delete()
+            } else {
+                App.instance.client.http.newCall(Request.Builder().url(url).build()).execute().use { resp ->
+                    if (!resp.isSuccessful) throw IOException("http ${resp.code}")
+                    val body = resp.body ?: throw IOException("empty body")
+                    resolver.openOutputStream(uri)?.use { out -> body.byteStream().copyTo(out) }
+                        ?: throw IOException("cannot open output")
+                }
             }
             values.clear()
             values.put(MediaStore.Audio.Media.IS_PENDING, 0)
             resolver.update(uri, values, null, null)
-            JobWatchWorker.notify(ctx, url.hashCode(), ctx.getString(R.string.notif_download_done), "$name.$format", null)
+            JobWatchWorker.notify(ctx, url.hashCode(), ctx.getString(R.string.notif_download_done), "$name.$ext", null)
             Result.success()
         } catch (e: IOException) {
             resolver.delete(uri, null, null)
@@ -169,9 +183,10 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
 
         fun enqueue(context: Context, url: String, name: String, format: String) {
             val safe = name.replace(Regex("[\\\\/:*?\"<>|]"), " ").trim().ifEmpty { "song" }.take(80)
+            val network = if (LocalAudio.isLocal(url)) NetworkType.NOT_REQUIRED else NetworkType.CONNECTED
             val req = OneTimeWorkRequestBuilder<DownloadWorker>()
                 .setInputData(workDataOf(KEY_URL to url, KEY_NAME to safe, KEY_FORMAT to format))
-                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(network).build())
                 .build()
             WorkManager.getInstance(context).enqueueUniqueWork("dl-$url", ExistingWorkPolicy.KEEP, req)
         }

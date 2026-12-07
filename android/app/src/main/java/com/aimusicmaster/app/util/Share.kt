@@ -21,6 +21,12 @@ object Share {
                 val dir = File(context.cacheDir, "share").apply { mkdirs() }
                 dir.listFiles()?.forEach { it.delete() }
                 val safe = title.replace(Regex("[\\\\/:*?\"<>|]"), " ").trim().ifEmpty { "song" }.take(60)
+                if (LocalAudio.isLocal(url)) {
+                    val src = LocalAudio.fileOf(url)
+                    val out = File(dir, "$safe.${src.extension}")
+                    src.copyTo(out, overwrite = true)
+                    return@withContext out
+                }
                 val out = File(dir, "$safe.mp3")
                 App.instance.client.http.newCall(Request.Builder().url(url).build()).execute().use { resp ->
                     if (!resp.isSuccessful) throw IOException("http ${resp.code}")
@@ -33,7 +39,7 @@ object Share {
         } ?: return false
         val uri = FileProvider.getUriForFile(context, context.packageName + ".files", file)
         val send = Intent(Intent.ACTION_SEND).apply {
-            type = "audio/mpeg"
+            type = if (file.extension == "m4a") "audio/mp4" else "audio/mpeg"
             putExtra(Intent.EXTRA_STREAM, uri)
             putExtra(Intent.EXTRA_TITLE, title)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

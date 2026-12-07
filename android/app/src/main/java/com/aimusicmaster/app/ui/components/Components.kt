@@ -309,6 +309,12 @@ fun ErrorBanner(code: String?, onDismiss: () -> Unit) {
 fun errorMessage(code: String): String = stringResource(
     when {
         code == "network" -> R.string.err_network
+        code == "local_anthropic_key_missing" -> R.string.err_local_anthropic_key
+        code == "local_elevenlabs_key_missing" -> R.string.err_local_elevenlabs_key
+        code == "provider_quota_exceeded" -> R.string.err_quota
+        code == "audio_processing_failed" -> R.string.err_audio_processing
+        code == "too_many_active_jobs" -> R.string.err_too_many_jobs
+        code == "not_available_offline_mode" -> R.string.err_not_available_local
         code == "daily_limit_reached" -> R.string.err_daily_limit
         code.startsWith("lyrics_engine_not_configured") -> R.string.err_lyrics_not_configured
         code == "provider_not_configured" -> R.string.err_music_not_configured

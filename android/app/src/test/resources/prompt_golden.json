@@ -1,0 +1,382 @@
+[
+ {
+  "name": "full_song",
+  "lyrics": "[Intro]\n(آه يا ليل)\n\n[Verse 1]\nمشيت للبحر نستنى فيك\nالموج يحكي و القلب يناديك\nالحومة فرغت من غير ضحكتك\nو الليل طويل كي نتفكرك\n\n[Pre-Chorus]\nقلي علاش، قلي كيفاش\n\n[Chorus]\nيا حبيبي ارجع للبلاد\nالغربة حرقة و الفرح بعاد\nيا حبيبي ارجع للدار\nنستنى فيك ليل و نهار\n\n[Verse 2]\nبعثتلك رسالة مع الريح\nو الريح رجعت و القلب جريح\n\n[Bridge]\nو الله ما ننساك\n\n[Final Chorus]\nيا حبيبي ارجع للبلاد\nالغربة حرقة و الفرح بعاد\n\n[Outro]\n(نستنى فيك)\n",
+  "language": "tn",
+  "instrumental": false,
+  "title": "الغربة",
+  "description": "a sad song about emigration",
+  "settings": {
+   "styles": [
+    "mezoued",
+    "rkrouki"
+   ],
+   "custom_style": "modern trap drums",
+   "instruments": [
+    "darbouka",
+    "gasba"
+   ],
+   "bpm": 110,
+   "groove": "6/8",
+   "vocals": "duet",
+   "vocal_emotion": "heartbroken",
+   "vocal_intensity": 80,
+   "music_intensity": 25,
+   "harmonies": true,
+   "duration_seconds": 180,
+   "intro_seconds": 8,
+   "outro_seconds": 10,
+   "chorus_repeats": 3,
+   "instrumental_breaks": 2,
+   "key": "A minor",
+   "mood": "sad",
+   "arrangement": "solo gasba first",
+   "quality": "high"
+  },
+  "style_line": "Mezoued, Rkrouki, modern trap drums, Darbouka, Gasba flute, 110 BPM, A minor, sad, heartbroken male and female duet, alternating verses and singing the chorus together, vocal harmonies",
+  "prompt": "Genre fusion: Tunisian mezoued: bagpipe-like mezoued lead, darbouka and bendir, tabla, busy 2/4 and 6/8 street-party groove, raw emotional male vocals with melismatic ornaments + Tunisian rkrouki: fast driving 6/8 wedding rhythm, darbouka rolls, bendir, handclaps, mezoued riffs, crowd energy and zgharit ululations.\nAdditional style: modern trap drums.\nSong concept: a sad song about emigration\nFeatured instruments: Darbouka, Gasba flute.\nTempo 110 BPM, 6/8 groove.\nKey / mode: A minor.\nMood: sad.\nArrangement energy: soft and intimate.\nArrangement notes: solo gasba first.\nVocals: heartbroken, male and female duet, alternating verses and singing the chorus together, high-energy and powerful delivery, with backing harmonies.\nSung in Tunisian Arabic (Derja / Tounsi), written in Arabic script with natural native pronunciation.\nIntro about 8 seconds.\nInclude 2 instrumental break(s).\nTotal length about 180 seconds. Professional mix and master, wide stereo image, radio-ready.\nTitle: الغربة.",
+  "plan": [
+   {
+    "name": "Intro",
+    "lines": [
+     "(آه يا ليل)"
+    ],
+    "duration_ms": 12000
+   },
+   {
+    "name": "Verse 1",
+    "lines": [
+     "مشيت للبحر نستنى فيك",
+     "الموج يحكي و القلب يناديك",
+     "الحومة فرغت من غير ضحكتك",
+     "و الليل طويل كي نتفكرك"
+    ],
+    "duration_ms": 24000
+   },
+   {
+    "name": "Pre-Chorus",
+    "lines": [
+     "قلي علاش، قلي كيفاش"
+    ],
+    "duration_ms": 12000
+   },
+   {
+    "name": "Chorus",
+    "lines": [
+     "يا حبيبي ارجع للبلاد",
+     "الغربة حرقة و الفرح بعاد",
+     "يا حبيبي ارجع للدار",
+     "نستنى فيك ليل و نهار"
+    ],
+    "duration_ms": 24000
+   },
+   {
+    "name": "Instrumental Break",
+    "lines": [],
+    "duration_ms": 18000
+   },
+   {
+    "name": "Verse 2",
+    "lines": [
+     "بعثتلك رسالة مع الريح",
+     "و الريح رجعت و القلب جريح"
+    ],
+    "duration_ms": 12000
+   },
+   {
+    "name": "Bridge",
+    "lines": [
+     "و الله ما ننساك"
+    ],
+    "duration_ms": 12000
+   },
+   {
+    "name": "Final Chorus",
+    "lines": [
+     "يا حبيبي ارجع للبلاد",
+     "الغربة حرقة و الفرح بعاد"
+    ],
+    "duration_ms": 12000
+   },
+   {
+    "name": "Final Chorus (repeat)",
+    "lines": [
+     "يا حبيبي ارجع للبلاد",
+     "الغربة حرقة و الفرح بعاد"
+    ],
+    "duration_ms": 12000
+   },
+   {
+    "name": "Final Chorus (repeat)",
+    "lines": [
+     "يا حبيبي ارجع للبلاد",
+     "الغربة حرقة و الفرح بعاد"
+    ],
+    "duration_ms": 12000
+   },
+   {
+    "name": "Instrumental Break",
+    "lines": [],
+    "duration_ms": 18000
+   },
+   {
+    "name": "Outro",
+    "lines": [
+     "(نستنى فيك)"
+    ],
+    "duration_ms": 12000
+   }
+  ],
+  "tagged_lyrics": "[Intro]\n(آه يا ليل)\n\n[Verse 1]\nمشيت للبحر نستنى فيك\nالموج يحكي و القلب يناديك\nالحومة فرغت من غير ضحكتك\nو الليل طويل كي نتفكرك\n\n[Pre-Chorus]\nقلي علاش، قلي كيفاش\n\n[Chorus]\nيا حبيبي ارجع للبلاد\nالغربة حرقة و الفرح بعاد\nيا حبيبي ارجع للدار\nنستنى فيك ليل و نهار\n\n[Inst]\n\n[Verse 2]\nبعثتلك رسالة مع الريح\nو الريح رجعت و القلب جريح\n\n[Bridge]\nو الله ما ننساك\n\n[Final Chorus]\nيا حبيبي ارجع للبلاد\nالغربة حرقة و الفرح بعاد\n\n[Final Chorus]\nيا حبيبي ارجع للبلاد\nالغربة حرقة و الفرح بعاد\n\n[Final Chorus]\nيا حبيبي ارجع للبلاد\nالغربة حرقة و الفرح بعاد\n\n[Inst]\n\n[Outro]\n(نستنى فيك)",
+  "elevenlabs_body": {
+   "composition_plan": {
+    "chunks": [
+     {
+      "text": "[Intro]\n(آه يا ليل)",
+      "duration_ms": 12000,
+      "positive_styles": [
+       "Mezoued",
+       "Rkrouki",
+       "modern trap drums",
+       "Darbouka",
+       "Gasba flute",
+       "110 BPM",
+       "A minor",
+       "sad",
+       "heartbroken male and female duet",
+       "alternating verses and singing the chorus together",
+       "vocal harmonies",
+       "intro, build anticipation"
+      ]
+     },
+     {
+      "text": "[Verse 1]\nمشيت للبحر نستنى فيك\nالموج يحكي و القلب يناديك\nالحومة فرغت من غير ضحكتك\nو الليل طويل كي نتفكرك",
+      "duration_ms": 24000,
+      "positive_styles": [
+       "Mezoued",
+       "Rkrouki",
+       "modern trap drums",
+       "Darbouka"
+      ]
+     },
+     {
+      "text": "[Pre-Chorus]\nقلي علاش، قلي كيفاش",
+      "duration_ms": 12000,
+      "positive_styles": [
+       "Mezoued",
+       "Rkrouki",
+       "modern trap drums",
+       "Darbouka"
+      ]
+     },
+     {
+      "text": "[Chorus]\nيا حبيبي ارجع للبلاد\nالغربة حرقة و الفرح بعاد\nيا حبيبي ارجع للدار\nنستنى فيك ليل و نهار",
+      "duration_ms": 24000,
+      "positive_styles": [
+       "full energy chorus, memorable hook"
+      ]
+     },
+     {
+      "text": "[Instrumental Break]\n{instrumental}",
+      "duration_ms": 18000,
+      "positive_styles": [
+       "instrumental solo break, no vocals"
+      ],
+      "negative_styles": [
+       "vocals",
+       "singing"
+      ]
+     },
+     {
+      "text": "[Verse 2]\nبعثتلك رسالة مع الريح\nو الريح رجعت و القلب جريح",
+      "duration_ms": 12000,
+      "positive_styles": [
+       "Mezoued",
+       "Rkrouki",
+       "modern trap drums",
+       "Darbouka"
+      ]
+     },
+     {
+      "text": "[Bridge]\nو الله ما ننساك",
+      "duration_ms": 12000,
+      "positive_styles": [
+       "contrasting bridge"
+      ]
+     },
+     {
+      "text": "[Final Chorus]\nيا حبيبي ارجع للبلاد\nالغربة حرقة و الفرح بعاد",
+      "duration_ms": 12000,
+      "positive_styles": [
+       "full energy chorus, memorable hook"
+      ]
+     },
+     {
+      "text": "[Final Chorus (repeat)]\nيا حبيبي ارجع للبلاد\nالغربة حرقة و الفرح بعاد",
+      "duration_ms": 12000,
+      "positive_styles": [
+       "full energy chorus, memorable hook"
+      ]
+     },
+     {
+      "text": "[Final Chorus (repeat)]\nيا حبيبي ارجع للبلاد\nالغربة حرقة و الفرح بعاد",
+      "duration_ms": 12000,
+      "positive_styles": [
+       "full energy chorus, memorable hook"
+      ]
+     },
+     {
+      "text": "[Instrumental Break]\n{instrumental}",
+      "duration_ms": 18000,
+      "positive_styles": [
+       "instrumental solo break, no vocals"
+      ],
+      "negative_styles": [
+       "vocals",
+       "singing"
+      ]
+     },
+     {
+      "text": "[Outro]\n(نستنى فيك)",
+      "duration_ms": 12000,
+      "positive_styles": [
+       "outro, fade out"
+      ]
+     }
+    ]
+   },
+   "model_id": "music_v2",
+   "seed": 42
+  }
+ },
+ {
+  "name": "instrumental",
+  "lyrics": "",
+  "language": "",
+  "instrumental": true,
+  "title": "",
+  "description": "",
+  "settings": {
+   "styles": [
+    "gasba"
+   ],
+   "custom_style": "",
+   "instruments": [],
+   "bpm": null,
+   "groove": "",
+   "vocals": "none",
+   "vocal_emotion": "",
+   "vocal_intensity": 60,
+   "music_intensity": 50,
+   "harmonies": false,
+   "duration_seconds": 90,
+   "intro_seconds": 8,
+   "outro_seconds": 8,
+   "chorus_repeats": 2,
+   "instrumental_breaks": 1,
+   "key": "auto",
+   "mood": "",
+   "arrangement": "",
+   "quality": "high"
+  },
+  "style_line": "Gasba, instrumental",
+  "prompt": "Genre fusion: Tunisian bedouin gasba: breathy gasba reed flute lead, deep bendir, call-and-response vocals, open rural sound, 6/8 sway.\nTempo 98 BPM.\nArrangement energy: balanced.\nInstrumental only, no vocals.\nIntro about 8 seconds.\nInclude 1 instrumental break(s).\nTotal length about 90 seconds. Professional mix and master, wide stereo image, radio-ready.",
+  "plan": [
+   {
+    "name": "Intro",
+    "lines": [],
+    "duration_ms": 6923
+   },
+   {
+    "name": "Main Theme",
+    "lines": [],
+    "duration_ms": 20769
+   },
+   {
+    "name": "Development",
+    "lines": [],
+    "duration_ms": 20769
+   },
+   {
+    "name": "Breakdown",
+    "lines": [],
+    "duration_ms": 13846
+   },
+   {
+    "name": "Climax",
+    "lines": [],
+    "duration_ms": 20769
+   },
+   {
+    "name": "Outro",
+    "lines": [],
+    "duration_ms": 6923
+   }
+  ],
+  "tagged_lyrics": "[Intro]\n\n[Main Theme]\n\n[Development]\n\n[Inst]\n\n[Climax]\n\n[Outro]",
+  "elevenlabs_body": {
+   "prompt": "Genre fusion: Tunisian bedouin gasba: breathy gasba reed flute lead, deep bendir, call-and-response vocals, open rural sound, 6/8 sway.\nTempo 98 BPM.\nArrangement energy: balanced.\nInstrumental only, no vocals.\nIntro about 8 seconds.\nInclude 1 instrumental break(s).\nTotal length about 90 seconds. Professional mix and master, wide stereo image, radio-ready.",
+   "music_length_ms": 90000,
+   "model_id": "music_v2",
+   "force_instrumental": true
+  }
+ },
+ {
+  "name": "untagged",
+  "lyrics": "line one\nline two\nline three",
+  "language": "fr",
+  "instrumental": false,
+  "title": "Test",
+  "description": "",
+  "settings": {
+   "styles": [],
+   "custom_style": "",
+   "instruments": [],
+   "bpm": null,
+   "groove": "",
+   "vocals": "female",
+   "vocal_emotion": "",
+   "vocal_intensity": 60,
+   "music_intensity": 60,
+   "harmonies": false,
+   "duration_seconds": 60,
+   "intro_seconds": 0,
+   "outro_seconds": 0,
+   "chorus_repeats": 1,
+   "instrumental_breaks": 0,
+   "key": "auto",
+   "mood": "",
+   "arrangement": "",
+   "quality": "standard"
+  },
+  "style_line": "expressive female lead vocal",
+  "prompt": "Arrangement energy: balanced.\nVocals: expressive female lead vocal, balanced delivery.\nSung in French with natural native pronunciation.\nTotal length about 60 seconds. Professional mix and master, wide stereo image, radio-ready.\nTitle: Test.",
+  "plan": [
+   {
+    "name": "Verse 1",
+    "lines": [
+     "line one",
+     "line two",
+     "line three"
+    ],
+    "duration_ms": 60000
+   }
+  ],
+  "tagged_lyrics": "[Verse 1]\nline one\nline two\nline three",
+  "elevenlabs_body": {
+   "composition_plan": {
+    "chunks": [
+     {
+      "text": "[Verse 1]\nline one\nline two\nline three",
+      "duration_ms": 60000,
+      "positive_styles": [
+       "expressive female lead vocal"
+      ]
+     }
+    ]
+   },
+   "model_id": "music_v2",
+   "seed": 42
+  }
+ }
+]

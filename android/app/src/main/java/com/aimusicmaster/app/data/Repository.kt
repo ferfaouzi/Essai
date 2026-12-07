@@ -34,6 +34,8 @@ class Repository(private val client: ApiClient, private val session: SessionStor
         Result.success(client.api.block())
     } catch (e: CancellationException) {
         throw e
+    } catch (e: ApiException) {
+        Result.failure(e)
     } catch (e: HttpException) {
         val code = parseDetail(e) ?: "http_${e.code()}"
         if (e.code() == 401 && session.token.value != null) _unauthorized.tryEmit(Unit)
@@ -101,6 +103,8 @@ class Repository(private val client: ApiClient, private val session: SessionStor
         val r = deleteSong(id)
         if (!r.isSuccessful) throw HttpException(r)
     }.onSuccess { libraryChanged() }
+
+    val isLocal: Boolean get() = session.isLocal
 
     fun audioUrl(song: SongDto, format: String = "mp3"): String =
         if (format == "wav") "${song.audioUrl}?format=wav" else song.audioUrl

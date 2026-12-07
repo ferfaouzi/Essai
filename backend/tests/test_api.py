@@ -316,3 +316,21 @@ def test_replicate_input_shape():
     from app.music.replicate_minimax import build_input
     i = build_input(MusicRequest(style_line="rai", prompt="p", lyrics="[Verse]\nla"))
     assert i["lyrics"].startswith("[Verse]") and i["is_instrumental"] is False and len(i["prompt"]) <= 2000
+
+
+def test_app_catalog_asset_in_sync():
+    """The standalone mode in the app ships a copy of the catalog: it must match the backend."""
+    import json
+    from pathlib import Path
+    from app.styles import LANGUAGE_PROMPT_NAMES, catalog
+    asset = Path(__file__).resolve().parents[2] / "android/app/src/main/assets/catalog.json"
+    assert json.loads(asset.read_text(encoding="utf-8")) == catalog() | {"language_prompt_names": LANGUAGE_PROMPT_NAMES}
+
+
+def test_app_prompt_golden_in_sync():
+    """The app's Kotlin prompt builder is unit-tested against these golden outputs: keep them current."""
+    import json
+    from pathlib import Path
+    import export_golden
+    golden = Path(__file__).resolve().parents[2] / "android/app/src/test/resources/prompt_golden.json"
+    assert json.loads(golden.read_text(encoding="utf-8")) == json.loads(json.dumps(export_golden.build()))

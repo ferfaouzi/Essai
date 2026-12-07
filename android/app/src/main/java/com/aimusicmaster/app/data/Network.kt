@@ -26,7 +26,7 @@ val AppJson = Json {
     namingStrategy = JsonNamingStrategy.SnakeCase
 }
 
-class ApiClient(private val session: SessionStore) {
+class ApiClient(private val session: SessionStore, private val localApi: () -> MusicApi) {
 
     /** Shared client: API calls, audio streaming (ExoPlayer), covers (Coil) and downloads. */
     val http: OkHttpClient = OkHttpClient.Builder()
@@ -41,7 +41,7 @@ class ApiClient(private val session: SessionStore) {
             val server = session.serverUrl.value.toHttpUrlOrNull()
             // Only attach the token to our own backend, never to third-party hosts (S3 redirects, etc.).
             val sameHost = server != null && req.url.host == server.host && req.url.port == server.port
-            if (token != null && sameHost && req.header("Authorization") == null) {
+            if (token != null && token != SessionStore.LOCAL_TOKEN && sameHost && req.header("Authorization") == null) {
                 chain.proceed(req.newBuilder().header("Authorization", "Bearer $token").build())
             } else chain.proceed(req)
         }
@@ -52,6 +52,7 @@ class ApiClient(private val session: SessionStore) {
 
     val api: MusicApi
         get() {
+            if (session.isLocal) return localApi()
             val base = session.serverUrl.value.trimEnd('/') + "/"
             val current = cachedApi
             if (current != null && cachedBase == base) return current

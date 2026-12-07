@@ -16,6 +16,7 @@ class SessionStore(private val context: Context) {
     private val keyToken = stringPreferencesKey("token")
     private val keyServer = stringPreferencesKey("server_url")
     private val keyEmail = stringPreferencesKey("email")
+    private val keyMode = stringPreferencesKey("mode")
 
     private val _token = MutableStateFlow<String?>(null)
     val token: StateFlow<String?> = _token
@@ -23,6 +24,10 @@ class SessionStore(private val context: Context) {
     val serverUrl: StateFlow<String> = _serverUrl
     private val _email = MutableStateFlow("")
     val email: StateFlow<String> = _email
+    /** "server" (backend does the work) or "local" (standalone: the phone calls the AI services itself). */
+    private val _mode = MutableStateFlow(MODE_SERVER)
+    val mode: StateFlow<String> = _mode
+    val isLocal: Boolean get() = _mode.value == MODE_LOCAL
     private val _loaded = MutableStateFlow(false)
     val loaded: StateFlow<Boolean> = _loaded
 
@@ -31,6 +36,7 @@ class SessionStore(private val context: Context) {
         _token.value = prefs[keyToken]
         _serverUrl.value = prefs[keyServer] ?: BuildConfig.DEFAULT_SERVER_URL
         _email.value = prefs[keyEmail] ?: ""
+        _mode.value = prefs[keyMode] ?: MODE_SERVER
         _loaded.value = true
     }
 
@@ -41,8 +47,16 @@ class SessionStore(private val context: Context) {
     }
 
     suspend fun logout() {
-        context.dataStore.edit { it.remove(keyToken) }
+        context.dataStore.edit { it.remove(keyToken); it[keyMode] = MODE_SERVER }
         _token.value = null
+        _mode.value = MODE_SERVER
+    }
+
+    /** Standalone mode has no account: a fixed local token marks the session as open. */
+    suspend fun enterLocalMode() {
+        context.dataStore.edit { it[keyToken] = LOCAL_TOKEN; it[keyMode] = MODE_LOCAL }
+        _mode.value = MODE_LOCAL
+        _token.value = LOCAL_TOKEN
     }
 
     suspend fun setServerUrl(url: String) {
@@ -52,6 +66,10 @@ class SessionStore(private val context: Context) {
     }
 
     companion object {
+        const val MODE_SERVER = "server"
+        const val MODE_LOCAL = "local"
+        const val LOCAL_TOKEN = "local"
+
         fun normalizeUrl(url: String): String {
             var u = url.trim().trimEnd('/')
             if (!u.startsWith("http://") && !u.startsWith("https://")) u = "https://$u"
