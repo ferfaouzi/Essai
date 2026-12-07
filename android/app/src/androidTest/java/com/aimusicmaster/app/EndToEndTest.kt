@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.aimusicmaster.app.ui.MainActivity
@@ -61,13 +62,16 @@ class EndToEndTest {
 
         // ---- studio: every mode renders ----
         waitText(s(R.string.mode_instrumental))
+        Espresso.closeSoftKeyboard()
+        rule.waitForIdle()
         for (mode in listOf(R.string.mode_custom, R.string.mode_lyrics, R.string.mode_advanced, R.string.mode_simple)) {
-            rule.onNodeWithText(s(mode)).performClick()
+            rule.onNodeWithText(s(mode)).performScrollTo().performClick()
+            rule.waitForIdle()
             waitText(s(R.string.generate).take(4))
         }
 
         // ---- instrumental generation through the real backend job queue ----
-        rule.onNodeWithText(s(R.string.mode_instrumental)).performClick()
+        rule.onNodeWithText(s(R.string.mode_instrumental)).performScrollTo().performClick()
         waitText("Mezoued")
         rule.onAllNodesWithText("Mezoued").onFirst().performScrollTo().performClick()
         rule.onNodeWithText(s(R.string.generate)).performScrollTo().performClick()
@@ -91,6 +95,8 @@ class EndToEndTest {
         rule.onNodeWithText(s(R.string.password)).performTextReplacement("secret123")
         rule.onNodeWithText(s(R.string.create_account)).performScrollTo().performClick()
         waitText(s(R.string.tab_rhythm))
+        Espresso.closeSoftKeyboard()
+        rule.waitForIdle()
 
         rule.onNodeWithText(s(R.string.tab_rhythm)).performClick()
         waitText(s(R.string.generate_rhythm))
