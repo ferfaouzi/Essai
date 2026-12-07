@@ -5,10 +5,28 @@ rythmes, instrumentaux et chansons complètes chantées, exportables en MP3 / WA
 
 ```
 android/   Application Android (Kotlin, Jetpack Compose, Media3, WorkManager) – Android 10+
+           éditions « online » et « offline » (module llm/ : llama.cpp pour l'IA sur le téléphone)
+tools/     ci/ (scripts de test), lyricbank/ (banque de phrases), llm-cli/ (test du modèle sur PC)
 backend/   Serveur sécurisé (Python FastAPI) : comptes, base de données, IA paroles, file de génération, stockage audio
 docs/      API.md (documentation de l'API), TEST_REPORT.md (rapport de tests)
 .github/   Intégration continue : tests, compilation de l'APK, tests sur émulateur Android 10
 ```
+
+## Édition 100 % hors ligne (AIMusicMaster-Offline-release.apk)
+
+Une seule installation, ensuite **aucun Internet, aucun compte, aucune clé API, aucun abonnement**. L'APK n'a même pas
+la permission Internet : il ne peut rien envoyer.
+
+| Fonction | Comment elle marche sur le téléphone |
+|---|---|
+| Paroles par IA (tunisien, arabe, français, anglais…) | Modèle Qwen3 1.7B (Apache 2.0, ~1,1 Go) intégré dans l'APK, exécuté par llama.cpp sur le processeur. Sortie contrainte par grammaire (Intro, Couplets, Pré-refrain, Refrain, Pont, Outro), vérification de la langue, puis nouvel essai. |
+| Parolier de secours | Si le téléphone a moins de ~3 Go de RAM : banque de phrases rimées écrites à la main (tunisien, arabe, français, anglais), sans IA, et l'application le dit. |
+| Styles, tempo, ambiance, tonalité / maqam | Analyse de l'idée + choix de l'IA parmi les 33 styles du catalogue. |
+| Musique | Moteur de synthèse local : rythmes (darbouka, bendir, kit…), maqams avec quarts de ton, instruments synthétisés, arrangement par sections, export M4A / WAV. **Pas de voix chantée hors ligne** : la mélodie est jouée par un instrument, les paroles sont enregistrées avec la chanson. |
+| Sauvegarde | Tout est enregistré dans l'application (chansons, paroles, brouillons) et reste après un redémarrage. |
+
+Taille : ~1,1 Go (APK). Prévoir ~2,5 Go libres à l'installation. Android 10 à 16, processeur 64 bits (arm64).
+Les voix chantées par IA restent disponibles dans l'édition en ligne (`AIMusicMaster-online-release.apk`).
 
 ## Comment ça marche
 
