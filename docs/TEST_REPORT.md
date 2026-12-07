@@ -12,7 +12,7 @@ Tous les tests ci-dessous tournent automatiquement dans GitHub Actions à chaque
 | Application – lint | Lint Android | Gradle `lintDebug` | ✅ |
 | Application – APK | Compilation debug + release (R8) | Gradle `assembleDebug assembleRelease` | ✅ |
 | Mode serveur sur émulateur | Inscription, 5 modes du studio, génération instrumentale via la vraie file de jobs, ouverture, lecture ; rythmes, assistant (erreur lisible), bibliothèque, réglages, déconnexion | `EndToEndTest`, Android 10 (API 29), vrai backend en mode test | ✅ |
-| Mode autonome sur émulateur | Voir détail ci-dessous | `LocalModeTest`, Android 10, faux serveur Claude/ElevenLabs renvoyant un vrai MP3 | voir dernière exécution CI |
+| Mode autonome sur émulateur | Voir détail ci-dessous | `LocalModeTest`, Android 10, faux serveur Claude/ElevenLabs renvoyant un vrai MP3 | ✅ |
 
 ## Mode autonome (« serveur dans l'application ») – détail du test émulateur
 
@@ -43,6 +43,11 @@ La parité entre le moteur du téléphone et celui du serveur est vérifiée par
 complète avec tous les contrôles, instrumental, paroles sans balises) comparés aux sorties exactes du backend Python
 (ligne de style, prompt, plan des sections avec durées, paroles balisées, corps de requête ElevenLabs). Le backend
 vérifie de son côté que ces fichiers de référence et le catalogue embarqué dans l'APK sont à jour.
+
+## Bug trouvé et corrigé par ces tests
+
+* Plantage à la déconnexion (ou au changement de mode) quand une chanson était chargée dans le lecteur : la barre de
+  progression du mini-lecteur recevait une valeur NaN (0/0). Corrigé dans l'exécution du 7 décembre 2026.
 
 ## Ce qui n'a PAS été testé
 
