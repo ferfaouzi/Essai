@@ -109,6 +109,24 @@ class OfflineFlowTest {
         try { ok && com.aimusicmaster.app.local.offline.LyricVoice.pickVoice(tts, locale) != null } finally { tts.shutdown() }
     }
 
+    /**
+     * Espresso needs the window to have focus; on a busy emulator a system dialog (or a slow Google Play services
+     * popup) can hold it for a while. Compose taps work through semantics, so a keyboard left open is harmless.
+     */
+    private fun hideKeyboard() {
+        repeat(3) {
+            try {
+                Espresso.closeSoftKeyboard()
+                return
+            } catch (e: RuntimeException) {
+                Log.w("OfflineFlowTest", "closeSoftKeyboard: ${e.javaClass.simpleName}, closing system dialogs")
+                InstrumentationRegistry.getInstrumentation().uiAutomation
+                    .executeShellCommand("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS").close()
+                Thread.sleep(3000)
+            }
+        }
+    }
+
     private fun report(tag: String, msg: String) {
         Log.i("OfflineTest", "[$tag] $msg")
         InstrumentationRegistry.getInstrumentation().sendStatus(0, android.os.Bundle().apply { putString("stream", "[$tag] $msg\n") })
@@ -148,7 +166,7 @@ class OfflineFlowTest {
         waitText(s(R.string.assistant_request))
         rule.onAllNodesWithText(s(R.string.assistant_request)).onFirst().performScrollTo()
             .performTextReplacement("نحب أغنية تونسية فرحانة على عرس أختي سلمى، مزود و دربوكة")
-        Espresso.closeSoftKeyboard()
+        hideKeyboard()
         val t0 = System.currentTimeMillis()
         tap(s(R.string.create_prompt))
         waitFor(hasTestTag("live_ai_text"), 180_000)
@@ -179,7 +197,7 @@ class OfflineFlowTest {
         waitText(s(R.string.mode_simple))
         tap(s(R.string.mode_simple))
         rule.onAllNodesWithText(s(R.string.song_idea)).onFirst().performScrollTo().performTextReplacement("أغنية حب تونسية على البحر")
-        Espresso.closeSoftKeyboard()
+        hideKeyboard()
         val t1 = System.currentTimeMillis()
         tap(s(R.string.generate))
         waitText(s(R.string.open_song), 1_200_000)
