@@ -11,7 +11,8 @@ class RenderCancelled : Exception("cancelled")
  * Renders a composition to 16-bit stereo PCM in small blocks (low memory: a 3-minute song never sits in RAM),
  * with per-instrument reverb send, a master limiter and fades. [sink] receives interleaved samples.
  */
-class Renderer(private val comp: Composition) {
+/** [vocal]: optional mono voice track at [SR], same timeline as the music; the music is ducked under it. */
+class Renderer(private val comp: Composition, private val vocal: FloatArray? = null) {
     private val block = 2048
 
     fun render(sink: (ShortArray, Int) -> Unit, progress: (Float) -> Unit = {}, isCancelled: () -> Boolean = { false }) {
@@ -24,6 +25,7 @@ class Renderer(private val comp: Composition) {
         val rv = FloatArray(2)
         var next = 0
         var env = 0f
+        var duck = 0f
         val total = comp.totalSamples
         val fadeOut = (comp.fadeOutSec * SR).toInt()
         var seed = 1
@@ -60,6 +62,16 @@ class Renderer(private val comp: Composition) {
                 reverb.process(sendL[i], sendR[i], rv)
                 var l = (mixL[i] + rv[0]) * 0.42f
                 var r = (mixR[i] + rv[1]) * 0.42f
+                if (vocal != null) {
+                    val idx = blockStart + i
+                    val v = if (idx < vocal.size) vocal[idx] else 0f
+                    // envelope follower on the voice: music goes down ~45 % while words are heard
+                    val a = abs(v)
+                    duck = if (a > duck) duck + (a - duck) * 0.01f else duck * 0.99985f
+                    val g = 1f - 0.45f * (duck * 6f).coerceAtMost(1f)
+                    l = l * g + v * 0.62f
+                    r = r * g + v * 0.62f
+                }
                 // limiter: fast attack, slow release
                 val peak = maxOf(abs(l), abs(r))
                 env = if (peak > env) peak else env * 0.99992f

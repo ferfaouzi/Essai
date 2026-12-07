@@ -51,6 +51,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -130,6 +131,13 @@ fun SongScreen(
             CoverImage(s.coverUrl, Modifier.fillMaxWidth().aspectRatio(1f), corner = 24.dp)
             Text(s.title, style = MaterialTheme.typography.headlineMedium)
             Text(s.style, color = TextDim, style = MaterialTheme.typography.bodySmall)
+            if (s.voice.startsWith("!")) {
+                Text(stringResource(R.string.song_no_voice), color = Gold, style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.testTag("song_no_voice"))
+            } else if (s.voice.isNotEmpty()) {
+                Text(stringResource(R.string.song_voice, java.util.Locale.forLanguageTag(s.voice).displayName),
+                    color = TextDim, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("song_voice"))
+            }
 
             Waveform(s.waveform, progress, onSeek = { f -> if (isCurrent) player.seekTo(f) else player.play(s) })
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

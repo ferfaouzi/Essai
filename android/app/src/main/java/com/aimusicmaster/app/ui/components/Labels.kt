@@ -87,6 +87,7 @@ fun stageLabel(stage: String): String = stringResource(
         "writing_lyrics" -> R.string.stage_writing_lyrics
         "queued_at_provider" -> R.string.stage_provider_queue
         "composing" -> R.string.stage_composing
+        "voice" -> R.string.stage_voice
         "downloading" -> R.string.stage_downloading
         "merging" -> R.string.stage_merging
         "processing" -> R.string.stage_processing

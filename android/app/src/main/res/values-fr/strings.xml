@@ -165,9 +165,9 @@
     <string name="offline_banner">Vous êtes hors ligne. La génération continue sur le serveur.</string>
     <string name="offline_engine">Moteur sur le téléphone</string>
     <string name="offline_lyricist_fallback">Secours : un parolier intégré (banque de phrases en tunisien, arabe, français et anglais, sans IA) fonctionne sur tous les téléphones.</string>
-    <string name="offline_music_engine">Musique : composée et synthétisée sur le téléphone (rythmes, maqams, instruments). Pas de voix chantée : la mélodie est jouée par un instrument.</string>
+    <string name="offline_music_engine">Musique : composée et synthétisée sur le téléphone (rythmes, maqams, instruments). Voix : la voix du téléphone lit vos paroles en rythme sur la musique (parlée, pas chantée).</string>
     <string name="offline_no_internet">100 % hors ligne : pas d\'Internet, pas de compte, pas de clé API. Fonctionne en mode avion.</string>
-    <string name="offline_studio_note">La musique est composée sur votre téléphone, sans voix chantée : la mélodie est jouée par un instrument et vos paroles sont enregistrées avec la chanson.</string>
+    <string name="offline_studio_note">La musique est composée sur votre téléphone. La voix du téléphone lit vos paroles sur la musique (parlée, pas chantée), et les paroles sont enregistrées avec la chanson.</string>
     <string name="ok">OK</string>
     <string name="open_song">Ouvrir la chanson</string>
     <string name="outro_length">Durée de l\'outro</string>
@@ -209,7 +209,9 @@
     <string name="song_idea">Idée de chanson</string>
     <string name="song_idea_hint">ex. أغنية تونسية حزينة على الغربة و الحرقة</string>
     <string name="song_language">Langue / dialecte</string>
+    <string name="song_no_voice">Aucune voix hors ligne n\'est installée pour cette langue, donc la chanson n\'a pas de voix. Installez-en une dans Paramètres Android &gt; Synthèse vocale (par ex. Services vocaux Google &gt; Installer les données vocales), puis faites une nouvelle version.</string>
     <string name="song_type">Type de chanson</string>
+    <string name="song_voice">Voix : %1$s (parlée, lue par le téléphone)</string>
     <string name="songs_count">%1$d chansons</string>
     <string name="stage_cancelled">Arrêté</string>
     <string name="stage_composing">Composition musique et voix…</string>
@@ -220,6 +222,7 @@
     <string name="stage_processing">Mastering, forme d\'onde et pochette…</string>
     <string name="stage_provider_queue">En attente du moteur musical…</string>
     <string name="stage_queued">En file d\'attente…</string>
+    <string name="stage_voice">Enregistrement de la voix…</string>
     <string name="stage_writing_lyrics">Écriture des paroles…</string>
     <string name="standalone_explainer">Les chansons sont générées directement depuis ce téléphone avec vos propres clés API Claude et ElevenLabs. Les clés sont chiffrées sur ce téléphone (Android Keystore) et ne sont envoyées qu\'à Anthropic et ElevenLabs.</string>
     <string name="standalone_mode">Mode autonome (sans serveur)</string>

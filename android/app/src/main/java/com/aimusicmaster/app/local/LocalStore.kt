@@ -42,6 +42,8 @@ data class LocalSong(
     val bitrate: Int = 0,
     val waveform: List<Float> = emptyList(),
     val provider: String = "elevenlabs",
+    /** Offline edition: the phone voice that reads the lyrics ("fr-FR"), or "!reason" when there was none. */
+    val voice: String = "",
     val favorite: Boolean = false,
     val createdAt: String = Instant.now().toString(),
 )

@@ -12,8 +12,8 @@ import java.io.File
 
 /**
  * Local music engine: composes an arrangement for the song's sections (style, tempo, key/maqam, instruments) and
- * renders it to an AAC/M4A file on the phone. Real synthesis, no samples, no network. It has no sung vocals:
- * the melody is played by the lead instrument.
+ * renders it to an AAC/M4A file on the phone. Real synthesis, no samples, no network. No sung vocals: the melody
+ * is played by the lead instrument, and [LyricVoice] can add the phone's spoken voice reading the lyrics.
  */
 object SynthRenderer {
     const val PROVIDER = "on-device-synth"
@@ -32,13 +32,17 @@ object SynthRenderer {
     )
 
     /** Blocking. [progress] gets 0..1, [cancelled] is polled between blocks. */
-    fun render(spec: SongSpec, dest: File, progress: (Float) -> Unit, cancelled: () -> Boolean) {
+    fun render(
+        spec: SongSpec, dest: File, progress: (Float) -> Unit, cancelled: () -> Boolean,
+        voice: ((com.aimusicmaster.app.synth.Composition) -> FloatArray?)? = null,
+    ) {
         val comp = Composer(spec).compose()
+        val vocal = voice?.invoke(comp)
         dest.parentFile?.mkdirs()
         var ok = false
         try {
             AudioTools.AacWriter(dest, SR, 2, 192_000).use { w ->
-                Renderer(comp).render({ buf, n -> w.writeInterleaved(buf, n * 2) }, progress, cancelled)
+                Renderer(comp, vocal).render({ buf, n -> w.writeInterleaved(buf, n * 2) }, progress, cancelled)
             }
             ok = true
         } finally {

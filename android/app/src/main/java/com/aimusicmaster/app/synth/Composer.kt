@@ -29,6 +29,10 @@ data class Composition(
     val style: StyleProfile,
     val roles: Map<String, Inst>,
     val fadeOutSec: Float,
+    /** Start sample of each section of [SongSpec.sections], plus the end of the last one. */
+    val sectionBounds: List<Int> = emptyList(),
+    /** Length of one bar in samples (lines of lyrics are placed on bar lines). */
+    val barSamples: Int = 0,
 )
 
 /** One melodic note inside a phrase: offset and length in grid steps, scale degree. */
@@ -67,17 +71,20 @@ class Composer(private val spec: SongSpec) {
     fun compose(): Composition {
         var bar = 0
         val n = spec.sections.size
+        val bounds = ArrayList<Int>(n + 1)
         for ((i, sec) in spec.sections.withIndex()) {
+            bounds += t((bar * barSteps).toDouble())
             val bars = barsFor(sec)
             composeSection(sec, bar, bars, i == 0, i == n - 1)
             bar += bars
         }
+        bounds += t((bar * barSteps).toDouble())
         val total = t((bar * barSteps).toDouble()) + (2.5f * SR).toInt()
         events.sortBy { it.start }
         val lastKind = spec.sections.lastOrNull()?.kind
         return Composition(events, total, spec.bpm, tonality, style,
             listOfNotNull("lead" to lead, answer?.let { "answer" to it }, "solo" to solo, "bass" to bassInst, pad?.let { "pad" to it }).toMap(),
-            fadeOutSec = if (lastKind == "outro") 4f else 2f)
+            fadeOutSec = if (lastKind == "outro") 4f else 2f, sectionBounds = bounds, barSamples = t(barSteps.toDouble()))
     }
 
     private fun barsFor(sec: SectionSpec): Int {

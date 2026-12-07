@@ -101,6 +101,14 @@ class OfflineFlowTest {
         return letters.count { it in '؀'..'ۿ' }.toDouble() / letters.length
     }
 
+    private suspend fun hasOfflineVoice(locale: java.util.Locale): Boolean = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val latch = java.util.concurrent.CountDownLatch(1)
+        var ok = false
+        val tts = android.speech.tts.TextToSpeech(ctx) { ok = it == android.speech.tts.TextToSpeech.SUCCESS; latch.countDown() }
+        latch.await(15, java.util.concurrent.TimeUnit.SECONDS)
+        try { ok && com.aimusicmaster.app.local.offline.LyricVoice.pickVoice(tts, locale) != null } finally { tts.shutdown() }
+    }
+
     private fun report(tag: String, msg: String) {
         Log.i("OfflineTest", "[$tag] $msg")
         InstrumentationRegistry.getInstrumentation().sendStatus(0, android.os.Bundle().apply { putString("stream", "[$tag] $msg\n") })
@@ -185,6 +193,36 @@ class OfflineFlowTest {
         assertTrue("song length", info.durationMs > 60_000)
         assertTrue("waveform not flat", song.waveform.maxOrNull()!! > 0.2f)
         assertTrue(song.lyrics.contains("[Chorus]"))
+        report("voice", "studio song voice='${song.voice}'")
+        assertTrue("voice recorded", song.voice.isNotEmpty())
+        tap(s(R.string.open_song))
+        waitFor(if (song.voice.startsWith("!")) hasTestTag("song_no_voice") else hasTestTag("song_voice"), 30_000)
+        Espresso.pressBack()
+
+        // ---- the phone voice reads the lyrics: same song with and without voice must differ ----
+        val frVoice = runBlocking { hasOfflineVoice(java.util.Locale.FRANCE) }
+        val frLyrics = "[Verse 1]\nJe marche seul au bord de la mer\nLe vent du soir me parle de toi\n\n" +
+            "[Chorus]\nReviens vers moi quand la nuit tombe\nNotre amour danse sous les étoiles"
+        fun frSong(vocals: String) = runBlocking {
+            repo.generate(GenerateIn(mode = "custom", title = "Voix $vocals", lyrics = frLyrics, language = "fr", seed = 4242,
+                settings = MusicSettingsDto(styles = listOf("pop"), vocals = vocals, durationSeconds = 40)))
+        }.getOrThrow()
+        val voiced = frSong("male")
+        assertEquals("succeeded", waitJob(voiced.id, 600_000))
+        val v = runBlocking { repo.song(runBlocking { repo.job(voiced.id) }.getOrThrow().songId!!) }.getOrThrow()
+        report("voice", "fr voice installed=$frVoice, song voice='${v.voice}'")
+        if (frVoice) {
+            assertTrue("fr voice used: ${v.voice}", v.voice.startsWith("fr"))
+            val plain = frSong("none")
+            assertEquals("succeeded", waitJob(plain.id, 600_000))
+            val p = runBlocking { repo.song(runBlocking { repo.job(plain.id) }.getOrThrow().songId!!) }.getOrThrow()
+            assertEquals("", p.voice)
+            val diff = v.waveform.zip(p.waveform).sumOf { (a, b) -> Math.abs(a - b).toDouble() } / maxOf(1, v.waveform.size)
+            report("voice", "waveform difference with/without voice = ${"%.3f".format(diff)}")
+            assertTrue("voice audible in the mix", diff > 0.01)
+        } else {
+            assertTrue(v.voice.startsWith("!"))
+        }
 
         // ---- rhythm track, instrumental, extension, WAV export ----
         val rhythm = runBlocking { repo.rhythm(RhythmIn(styles = listOf("stambali"), bpm = 112, durationSeconds = 30)) }.getOrThrow()

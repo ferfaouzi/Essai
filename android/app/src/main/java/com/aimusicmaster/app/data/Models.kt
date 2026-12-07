@@ -84,6 +84,8 @@ data class SongDto(
     val createdAt: String = "",
     val audioUrl: String,
     val coverUrl: String,
+    /** Offline edition only: voice reading the lyrics, or "!reason" when the phone had none. */
+    val voice: String = "",
 )
 
 @Serializable

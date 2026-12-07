@@ -165,9 +165,9 @@
     <string name="offline_banner">إنت موش متصل. التوليد يكمل على السيرفر.</string>
     <string name="offline_engine">المحرّك داخل التليفون</string>
     <string name="offline_lyricist_fallback">احتياط: كاتب كلمات مدمج (بنك جمل بالتونسي والعربي والفرنسي والإنجليزي، بلا ذكاء اصطناعي) يخدم في كل التليفونات.</string>
-    <string name="offline_music_engine">الموسيقى: تتألّف و تتولّد في التليفون (إيقاعات، مقامات، آلات). بلا صوت مغنّي: اللحن تعزفو آلة.</string>
+    <string name="offline_music_engine">الموسيقى: تتألّف و تتولّد في التليفون (إيقاعات، مقامات، آلات). الصوت: صوت التليفون يقرا كلماتك على الإيقاع (كلام موش غناء).</string>
     <string name="offline_no_internet">يخدم 100٪ بلا إنترنت: بلا حساب وبلا مفتاح API. يخدم حتى في وضع الطيران.</string>
-    <string name="offline_studio_note">الموسيقى تتألّف في التليفون بلا صوت مغنّي: اللحن تعزفو آلة والكلمات تتسجّل مع الأغنية.</string>
+    <string name="offline_studio_note">الموسيقى تتألّف في التليفون. صوت التليفون يقرا كلماتك على الموسيقى (كلام موش غناء)، والكلمات تتسجّل مع الأغنية.</string>
     <string name="ok">باهي</string>
     <string name="open_song">افتح الأغنية</string>
     <string name="outro_length">طول الخاتمة</string>
@@ -209,7 +209,9 @@
     <string name="song_idea">فكرة الأغنية</string>
     <string name="song_idea_hint">مثلاً: أغنية تونسية حزينة على الغربة و الحرقة</string>
     <string name="song_language">اللغة / اللهجة</string>
+    <string name="song_no_voice">ما فماش صوت بلا إنترنت مثبّت للغة هاذي، داكا علاش الأغنية بلا صوت. ثبّت صوت من إعدادات أندرويد &gt; تحويل النص إلى كلام (مثلاً خدمات Google الصوتية &gt; تثبيت البيانات الصوتية)، ومن بعد اعمل نسخة جديدة.</string>
     <string name="song_type">نوع الأغنية</string>
+    <string name="song_voice">الصوت: %1$s (كلام، يقراه التليفون)</string>
     <string name="songs_count">%1$d أغنية</string>
     <string name="stage_cancelled">وقفت</string>
     <string name="stage_composing">تلحين الموسيقى والغناء…</string>
@@ -220,6 +222,7 @@
     <string name="stage_processing">ماسترينغ وصورة الأغنية…</string>
     <string name="stage_provider_queue">نستناو محرك الموسيقى…</string>
     <string name="stage_queued">في الانتظار…</string>
+    <string name="stage_voice">تسجيل الصوت…</string>
     <string name="stage_writing_lyrics">كتابة الكلمات…</string>
     <string name="standalone_explainer">الأغاني تتولّد مباشرة من هالتليفون بمفاتيح Claude و ElevenLabs متاعك. المفاتيح مشفّرة في التليفون (Android Keystore) وما تتبعثش كان لـ Anthropic و ElevenLabs.</string>
     <string name="standalone_mode">الوضع المستقل (بلا سيرفر)</string>

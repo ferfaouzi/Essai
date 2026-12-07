@@ -166,9 +166,9 @@
     <string name="offline_banner">You are offline. Generation keeps running on the server.</string>
     <string name="offline_engine">On-device engine</string>
     <string name="offline_lyricist_fallback">Backup: a built-in lyricist (phrase bank in Tunisian, Arabic, French and English, no AI) works on every phone.</string>
-    <string name="offline_music_engine">Music: composed and synthesized on the phone (rhythms, maqams, instruments). No sung vocals: the melody is played by an instrument.</string>
+    <string name="offline_music_engine">Music: composed and synthesized on the phone (rhythms, maqams, instruments). Vocals: the phone\'s own voice reads your lyrics in time with the music (spoken, not sung).</string>
     <string name="offline_no_internet">100% offline: no Internet, no account, no API key. Works in airplane mode.</string>
-    <string name="offline_studio_note">Music is composed on your phone without sung vocals: the melody is played by an instrument and your lyrics are saved with the song.</string>
+    <string name="offline_studio_note">Music is composed on your phone. The phone\'s voice reads your lyrics over the music (spoken, not sung), and the lyrics are saved with the song.</string>
     <string name="ok">OK</string>
     <string name="open_song">Open song</string>
     <string name="outro_length">Outro length</string>
@@ -210,7 +210,9 @@
     <string name="song_idea">Song idea</string>
     <string name="song_idea_hint">e.g. أغنية تونسية حزينة على الغربة و الحرقة</string>
     <string name="song_language">Language / dialect</string>
+    <string name="song_no_voice">No offline voice installed for this language, so the song has no voice. Install one in Android Settings &gt; Text-to-speech (e.g. Speech Services by Google &gt; Install voice data), then make a new version.</string>
     <string name="song_type">Song type</string>
+    <string name="song_voice">Voice: %1$s (spoken, read by the phone)</string>
     <string name="songs_count">%1$d songs</string>
     <string name="stage_cancelled">Stopped</string>
     <string name="stage_composing">Composing music and vocals…</string>
@@ -221,6 +223,7 @@
     <string name="stage_processing">Mastering, waveform and cover…</string>
     <string name="stage_provider_queue">Waiting for the music engine…</string>
     <string name="stage_queued">Queued…</string>
+    <string name="stage_voice">Recording the voice…</string>
     <string name="stage_writing_lyrics">Writing lyrics…</string>
     <string name="standalone_explainer">Songs are generated directly from this phone with your own Claude and ElevenLabs API keys. The keys are encrypted on this phone (Android Keystore) and are only sent to Anthropic and ElevenLabs.</string>
     <string name="standalone_mode">Standalone mode (no server)</string>
