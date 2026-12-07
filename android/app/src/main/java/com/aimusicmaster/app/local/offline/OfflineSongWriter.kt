@@ -40,7 +40,7 @@ class OfflineSongWriter(
                 for (attempt in 0 until 2) {
                     val r = aiWrite(model, req, idea, seed + attempt * 7919)
                     if (r != null) { ai = r; break }
-                    aiError = "ai_output_rejected"
+                    aiError = "ai_output_rejected:$lastReject"
                 }
             } catch (e: ApiException) {
                 throw e
@@ -196,6 +196,9 @@ lb ::= [$letters$marks ,.!?()\u2026\u00AB\u00BB-]
         return parseAi(text, idea)
     }
 
+    /** Why the last AI text was refused (for the engine note and the test logs). */
+    @Volatile var lastReject: String = ""
+
     fun parseAi(text: String, idea: SongIdea): AiSong? {
         var style: String? = null
         var mood: String? = null
@@ -212,16 +215,19 @@ lb ::= [$letters$marks ,.!?()\u2026\u00AB\u00BB-]
                 line.isNotEmpty() -> cur?.add(clean(line))
             }
         }
-        if (sectionOrder.any { sections[it].isNullOrEmpty() } || title.isBlank()) return null
+        fun reject(why: String): AiSong? { lastReject = why; return null }
+        if (sectionOrder.any { sections[it].isNullOrEmpty() }) return reject("missing_section")
+        if (title.isBlank()) return reject("no_title")
         val all = sections.values.flatten()
-        if (all.distinct().size < all.size * 0.75) return null
+        // songs repeat lines (the chorus above all): only a text that is mostly the same few lines is refused
+        if (all.distinct().size < all.size * 0.5) return reject("repetitive")
         val letters = all.joinToString("").filter { it.isLetter() }
-        if (letters.isEmpty()) return null
+        if (letters.isEmpty()) return reject("empty")
         val arabic = letters.count { it in '\u0600'..'\u06FF' }.toDouble() / letters.length
         val wantArabic = idea.language in setOf("tn", "dz", "ma", "eg", "lb", "msa")
-        if (wantArabic && arabic < 0.8) return null
-        if (!wantArabic && arabic > 0.05) return null
-        if (idea.language == "fr" && detect(all) != "fr") return null
+        if (wantArabic && arabic < 0.8) return reject("not_arabic")
+        if (!wantArabic && arabic > 0.05) return reject("arabic_in_latin_song")
+        if (idea.language == "fr" && detect(all) != "fr") return reject("not_french")
         val chorus = sections.getValue("Chorus")
         val order = listOf("Intro" to "Intro", "Verse 1" to "Verse 1", "Pre-Chorus" to "Pre-Chorus", "Chorus" to "Chorus",
             "Verse 2" to "Verse 2", "Pre-Chorus" to "Pre-Chorus", "Chorus" to "Chorus", "Bridge" to "Bridge", "Final Chorus" to "Chorus", "Outro" to "Outro")
