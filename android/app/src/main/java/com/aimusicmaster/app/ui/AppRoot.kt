@@ -58,6 +58,7 @@ import com.aimusicmaster.app.player.PlayerConnection
 import com.aimusicmaster.app.ui.assistant.AssistantScreen
 import com.aimusicmaster.app.ui.auth.AuthScreen
 import com.aimusicmaster.app.ui.components.CoverImage
+import com.aimusicmaster.app.ui.components.safeFraction
 import com.aimusicmaster.app.ui.library.LibraryScreen
 import com.aimusicmaster.app.ui.library.SongScreen
 import com.aimusicmaster.app.ui.rhythm.RhythmScreen
@@ -217,7 +218,7 @@ private fun MiniPlayer(player: PlayerConnection) {
     Column(Modifier.fillMaxWidth().background(Surface2)) {
         if (state.durationMs > 0) {
             LinearProgressIndicator(
-                progress = { (state.positionMs.toFloat() / state.durationMs).coerceIn(0f, 1f) },
+                progress = { safeFraction(state.positionMs.toFloat() / state.durationMs) },
                 modifier = Modifier.fillMaxWidth().height(2.dp), color = Gold, trackColor = Surface2,
             )
         }

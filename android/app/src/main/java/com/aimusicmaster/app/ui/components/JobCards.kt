@@ -50,7 +50,7 @@ fun JobCards(
 @Composable
 private fun JobCard(t: TrackedJob, onCancel: (String) -> Unit, onDismiss: (String) -> Unit, onOpenSong: (String) -> Unit) {
     val job = t.job
-    val progress by animateFloatAsState(job.progress.toFloat().coerceIn(0f, 1f), label = "progress")
+    val progress by animateFloatAsState(safeFraction(job.progress.toFloat()), label = "progress")
     PremiumCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -77,7 +77,7 @@ private fun JobCard(t: TrackedJob, onCancel: (String) -> Unit, onDismiss: (Strin
         if (job.isActive) {
             AnimatedWaves(active = true, bars = 40, height = 28.dp)
             LinearProgressIndicator(
-                progress = { progress },
+                progress = { safeFraction(progress) },
                 modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
                 color = Gold, trackColor = Surface2,
             )
@@ -96,3 +96,6 @@ private fun JobCard(t: TrackedJob, onCancel: (String) -> Unit, onDismiss: (Strin
         }
     }
 }
+
+/** Progress indicators crash on NaN (their accessibility semantics reject it): clamp and map NaN to 0. */
+fun safeFraction(v: Float): Float = if (v.isNaN()) 0f else v.coerceIn(0f, 1f)
