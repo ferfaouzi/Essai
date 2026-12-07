@@ -21,6 +21,26 @@ airplane_on() {
   adb shell ping -c 1 -W 2 1.1.1.1 > /dev/null 2>&1 && echo "warning: the emulator still has network" || echo "network: unreachable (ok)"
 }
 
+# The emulator images have no text-to-speech voice. Install eSpeak NG (open source, offline, Arabic + French)
+# from F-Droid so the "phone voice reads the lyrics" path runs against a real engine. Best effort: if it cannot
+# be installed, the test still checks that a song without a voice is reported as such.
+install_tts() {
+  local pkg=com.reecedunn.espeak vc
+  vc=$(curl -fsSL --retry 3 "https://f-droid.org/api/v1/packages/$pkg" | python3 -c 'import sys,json; print(json.load(sys.stdin)["suggestedVersionCode"])') \
+    || { echo "tts: F-Droid index unreachable"; return 0; }
+  curl -fsSL --retry 3 -o "${RUNNER_TEMP:-/tmp}/espeak.apk" "https://f-droid.org/repo/${pkg}_${vc}.apk" || { echo "tts: download failed"; return 0; }
+  adb install -r "${RUNNER_TEMP:-/tmp}/espeak.apk" || { echo "tts: install failed"; return 0; }
+  adb shell settings put secure tts_default_synth $pkg
+  # first start unpacks the voice data shipped in the APK
+  adb shell am start -W -a android.speech.tts.engine.INSTALL_TTS_DATA -p $pkg > /dev/null 2>&1
+  sleep 10
+  adb shell am start -W -a android.speech.tts.engine.CHECK_TTS_DATA -p $pkg > /dev/null 2>&1
+  sleep 5
+  adb shell input keyevent 4
+  adb shell am force-stop $pkg
+  echo "tts: eSpeak NG (versionCode $vc) installed, default engine=$(adb shell settings get secure tts_default_synth)"
+}
+
 run_class() {
   local cls=$1 out=$2
   adb shell am instrument -w -r -e class "com.aimusicmaster.app.$cls" "$RUNNER" | tee "$out"
@@ -36,6 +56,7 @@ echo "install took $(( $(date +%s) - t0 ))s"
 adb install -r -t "$TEST_APK" || fail "install test apk"
 adb shell pm grant $APP android.permission.POST_NOTIFICATIONS 2>/dev/null
 adb shell dumpsys package $APP | grep -i "android.permission.INTERNET" && fail "INTERNET permission present" || echo "no INTERNET permission (ok)"
+install_tts
 airplane_on
 run_class OfflineFlowTest flow.txt
 

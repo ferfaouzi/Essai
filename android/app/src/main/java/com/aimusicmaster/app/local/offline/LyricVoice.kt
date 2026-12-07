@@ -43,9 +43,14 @@ class LyricVoice(context: Context) {
         if (lines.isEmpty()) return Result(null, "", "no_lyrics")
         val locale = localeFor(language)
         val work = File(app.cacheDir, "voice-" + System.nanoTime()).apply { mkdirs() }
-        val tts = open() ?: return Result(null, "", "no_tts_engine").also { work.deleteRecursively() }
+        val found = openWithVoice(locale)
+        if (found.first == null) {
+            work.deleteRecursively()
+            return Result(null, "", found.third)
+        }
+        val tts = found.first!!
         try {
-            val voice = pickVoice(tts, locale) ?: return Result(null, "", "no_offline_voice:${locale.language}")
+            val voice = found.second!!
             tts.voice = voice
             tts.setPitch(if (gender == "female") 1.1f else if (gender == "male" || gender == "duet") 0.9f else 1f)
             val done = ConcurrentHashMap<String, Boolean>()
@@ -109,10 +114,36 @@ class LyricVoice(context: Context) {
         }
     }
 
-    private fun open(): TextToSpeech? {
+    /** True when some installed engine has an offline voice for [locale]. Blocking. */
+    fun hasVoice(locale: Locale): Boolean {
+        val (tts, _, _) = openWithVoice(locale)
+        tts?.shutdown()
+        return tts != null
+    }
+
+    /**
+     * The default engine first, then every other installed engine (a phone often has the maker's engine and
+     * Google's, with different languages). Returns the open engine and its voice, or the reason there is none.
+     */
+    private fun openWithVoice(locale: Locale): Triple<TextToSpeech?, Voice?, String> {
+        val first = open(null) ?: return Triple(null, null, "no_tts_engine")
+        pickVoice(first, locale)?.let { return Triple(first, it, "") }
+        val default = try { first.defaultEngine } catch (e: Exception) { null }
+        val others = try { first.engines.map { it.name } } catch (e: Exception) { emptyList() }
+        first.shutdown()
+        for (name in others.filter { it != default }) {
+            val tts = open(name) ?: continue
+            pickVoice(tts, locale)?.let { return Triple(tts, it, "") }
+            tts.shutdown()
+        }
+        return Triple(null, null, "no_offline_voice:${locale.language}")
+    }
+
+    private fun open(engine: String?): TextToSpeech? {
         val latch = CountDownLatch(1)
         var ok = false
-        val tts = TextToSpeech(app) { status -> ok = status == TextToSpeech.SUCCESS; latch.countDown() }
+        val listener = TextToSpeech.OnInitListener { status -> ok = status == TextToSpeech.SUCCESS; latch.countDown() }
+        val tts = if (engine == null) TextToSpeech(app, listener) else TextToSpeech(app, listener, engine)
         if (!latch.await(15, TimeUnit.SECONDS) || !ok) {
             tts.shutdown()
             return null

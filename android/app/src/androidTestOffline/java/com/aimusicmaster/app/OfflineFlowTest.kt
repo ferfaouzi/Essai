@@ -102,11 +102,7 @@ class OfflineFlowTest {
     }
 
     private suspend fun hasOfflineVoice(locale: java.util.Locale): Boolean = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-        val latch = java.util.concurrent.CountDownLatch(1)
-        var ok = false
-        val tts = android.speech.tts.TextToSpeech(ctx) { ok = it == android.speech.tts.TextToSpeech.SUCCESS; latch.countDown() }
-        latch.await(15, java.util.concurrent.TimeUnit.SECONDS)
-        try { ok && com.aimusicmaster.app.local.offline.LyricVoice.pickVoice(tts, locale) != null } finally { tts.shutdown() }
+        com.aimusicmaster.app.local.offline.LyricVoice(ctx).hasVoice(locale)
     }
 
     /**
@@ -211,8 +207,10 @@ class OfflineFlowTest {
         assertTrue("song length", info.durationMs > 60_000)
         assertTrue("waveform not flat", song.waveform.maxOrNull()!! > 0.2f)
         assertTrue(song.lyrics.contains("[Chorus]"))
-        report("voice", "studio song voice='${song.voice}'")
+        val arVoice = runBlocking { hasOfflineVoice(java.util.Locale("ar")) }
+        report("voice", "ar voice installed=$arVoice, studio song voice='${song.voice}'")
         assertTrue("voice recorded", song.voice.isNotEmpty())
+        if (arVoice) assertTrue("Arabic voice used: ${song.voice}", song.voice.startsWith("ar"))
         tap(s(R.string.open_song))
         waitFor(if (song.voice.startsWith("!")) hasTestTag("song_no_voice") else hasTestTag("song_voice"), 30_000)
         Espresso.pressBack()
