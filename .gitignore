@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+backend/data/
+backend/.env
+.env
+# Android
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+captures/
+*.keystore
+*.jks
+keystore.properties
