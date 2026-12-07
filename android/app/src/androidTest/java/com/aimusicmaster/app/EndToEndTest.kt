@@ -65,13 +65,13 @@ class EndToEndTest {
         Espresso.closeSoftKeyboard()
         rule.waitForIdle()
         for (mode in listOf(R.string.mode_custom, R.string.mode_lyrics, R.string.mode_advanced, R.string.mode_simple)) {
-            rule.onNodeWithText(s(mode)).performScrollTo().performClick()
+            rule.onAllNodesWithText(s(mode)).onFirst().performScrollTo().performClick()
             rule.waitForIdle()
             waitText(s(R.string.generate).take(4))
         }
 
         // ---- instrumental generation through the real backend job queue ----
-        rule.onNodeWithText(s(R.string.mode_instrumental)).performScrollTo().performClick()
+        rule.onAllNodesWithText(s(R.string.mode_instrumental)).onFirst().performScrollTo().performClick()
         waitText("Mezoued")
         rule.onAllNodesWithText("Mezoued").onFirst().performScrollTo().performClick()
         rule.onNodeWithText(s(R.string.generate)).performScrollTo().performClick()
