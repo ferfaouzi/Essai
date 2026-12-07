@@ -1,5 +1,34 @@
 # Rapport de tests – AI Music Master 2027
 
+## Édition 100 % hors ligne (APK `AIMusicMaster-Offline-release.apk`)
+
+Testée sur émulateurs **Android 10 (API 29), Android 13 (API 33) et Android 16 (API 36)**, exécution GitHub Actions
+47899046002 (commit ff605b1), APK publié dans la release `build-17`. Tous les tests sont passés sur les trois versions.
+
+| Étape | Ce qui est vérifié | Résultat |
+|---|---|---|
+| Construction | APK release signé, arm64, ~1,1 Go, modèle Qwen3-1.7B Q4_K_M présent dans l'APK, **aucune permission INTERNET** (aapt2), signature vérifiée (apksigner) | ✅ |
+| Modèle seul | Lancement de llama.cpp sur les prompts exportés de l'app (llm-cli), ~13 jetons/s sur le serveur CI | ✅ |
+| Installation + premier lancement | Mode avion activé **avant** le premier lancement, aucun compte, aucune clé | ✅ |
+| Réseau | Connexion sortante refusée ; compteurs de trafic de l'app : tx 0 → 0, rx 0 → 0 | ✅ |
+| Paroles par l'IA locale | Texte qui s'affiche en direct, brouillon complet écrit par le modèle (`engine=ai`) en 120–217 s selon l'émulateur | ✅ |
+| Paroles de secours | Banque de phrases (tunisien, arabe, français, anglais) quand le modèle n'est pas utilisable | ✅ |
+| Styles et idées | Suggestions de style, refrain et couplets | ✅ |
+| Musique | Synthé local : chanson ~157 s en M4A, rythme, instrumental, prolongation, export WAV | ✅ |
+| Sauvegarde | Brouillons et chansons enregistrés automatiquement | ✅ |
+| Après redémarrage | Mode avion toujours actif ; 4 chansons et brouillons retrouvés ; l'IA écrit encore | ✅ |
+
+### Limites connues (édition hors ligne)
+
+* Pas de voix chantée : la musique est un accompagnement instrumental synthétisé sur le téléphone.
+* Les paroles en tunisien écrites par le petit modèle mélangent parfois l'arabe standard et restent simples.
+* Tests faits sur émulateurs x86_64 (le modèle tourne en arm64 sur un vrai téléphone) : pas encore de test sur
+  téléphone physique. Il faut au moins ~3 Go de RAM pour l'IA, sinon la banque de phrases prend le relais.
+* Sans clé de signature fixe, chaque build a une signature différente : désinstaller l'ancienne version avant
+  d'installer la nouvelle.
+
+## Édition en ligne
+
 Tous les tests ci-dessous tournent automatiquement dans GitHub Actions à chaque envoi sur `main`
 (workflow « Build & test »). Le statut exact de chaque exécution est visible dans l'onglet *Actions* du dépôt.
 
