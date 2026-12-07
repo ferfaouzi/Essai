@@ -57,7 +57,9 @@ class OfflineFlowTest {
         var last: Throwable? = null
         repeat(4) {
             try {
-                rule.onAllNodesWithText(text).onFirst().performScrollTo().performClick()
+                val node = rule.onAllNodesWithText(text).onFirst()
+                try { node.performScrollTo() } catch (_: AssertionError) { /* not in a scrollable list (bottom tabs) */ }
+                node.performClick()
                 return
             } catch (e: AssertionError) {
                 last = e; Thread.sleep(1000); rule.waitForIdle()

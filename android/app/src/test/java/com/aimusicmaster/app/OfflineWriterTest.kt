@@ -165,11 +165,14 @@ TITLE: ليلة سلمى
     }
 
     @Test
-    fun grammarListsEveryCatalogStyle() {
-        val g = noAi.grammar(noAi.ideas.analyze(LyricsIn(idea = "x", language = "en"), 1))
-        catalog.dto.styles.forEach { assertTrue(it.id, g.contains("\"${it.id}\"")) }
-        val fixed = noAi.grammar(noAi.ideas.analyze(LyricsIn(idea = "x", language = "en", settings = MusicSettingsDto(styles = listOf("pop"))), 1))
-        assertFalse(fixed.contains("STYLE"))
+    fun grammarLocksTheScriptOfTheSongLanguage() {
+        val tn = noAi.grammar(noAi.ideas.analyze(LyricsIn(idea = "x", language = "tn"), 1))
+        assertTrue(tn.contains("\\u0621-\\u064A"))
+        assertFalse(tn.contains("a-zA-Z"))
+        val fr = noAi.grammar(noAi.ideas.analyze(LyricsIn(idea = "x", language = "fr"), 1))
+        assertTrue(fr.contains("a-zA-Z"))
+        assertFalse(fr.contains("u0621"))
+        for (tag in listOf("[Intro]", "[Verse 1]", "[Pre-Chorus]", "[Chorus]", "[Verse 2]", "[Bridge]", "[Outro]")) assertTrue(tn.contains(tag))
     }
 
     @Test

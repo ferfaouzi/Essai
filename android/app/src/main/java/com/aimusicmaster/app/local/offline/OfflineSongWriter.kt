@@ -142,10 +142,10 @@ class OfflineSongWriter(
         val langName = catalog.languagePromptNames[idea.language] ?: idea.language
         val rules = buildList {
             add("Write every lyric line in $langName. Never switch to another language and never translate.")
-            if (idea.language == "tn") add("Use authentic Tunisian Derja (برشا، توّا، نحبّك، باهي، علاش، كيفاش، شنوّة، negation ما...ش), never Standard Arabic.")
+            if (idea.language == "tn") add("Use natural everyday Tunisian Derja as people speak it, not Standard Arabic.")
             if (idea.language in setOf("dz", "ma", "eg", "lb")) add("Use the real everyday words and negation of this dialect, not Standard Arabic.")
             if (idea.language == "msa") add("Use correct, elegant Modern Standard Arabic.")
-            add("Each section rhymes: lines end with the same sound. Lines have similar length (5 to 12 words) so they fit one melody.")
+            add("Each section rhymes: lines end with the same sound. Short lines of 4 to 9 words, similar length, so they fit one melody.")
             add("Use concrete images and a story. Verse 2 moves the story forward. The chorus is a short, catchy hook.")
             add("No explanations, no translations, no emojis, no stage directions.")
         }
@@ -164,34 +164,35 @@ class OfflineSongWriter(
                 val ex = phrases.sample(idea.bankLanguage, idea.theme, 4, seed)
                 if (ex.isNotEmpty()) add("Example lines in this language, only to show the dialect (do not copy them):\n" + ex.joinToString("\n") { "- $it" })
             }
-            add("Answer in exactly this format:\n" + (if (idea.explicitStyles.isEmpty()) "STYLE: <music style id>\nMOOD: <mood>\n" else "") +
-                "TITLE: <short title>\n[Intro] 1 line\n[Verse 1] 4 lines\n[Pre-Chorus] 2 lines\n[Chorus] 4 lines\n[Verse 2] 4 lines\n[Bridge] 2 lines\n[Outro] 1 line")
-            if (idea.explicitStyles.isEmpty()) add("Music style ids: " + catalog.dto.styles.joinToString(", ") { it.id } + "\nMoods: " + catalog.dto.moods.joinToString(", "))
+            add("Answer in exactly this format:\nTITLE: <short title>\n[Intro] 1 line\n[Verse 1] 4 lines\n[Pre-Chorus] 2 lines\n" +
+                "[Chorus] 4 lines\n[Verse 2] 4 lines\n[Bridge] 2 lines\n[Outro] 1 line")
         }
         return "<|im_start|>system\nYou are an award-winning songwriter.\n" + rules.joinToString("\n") { "- $it" } +
             "<|im_end|>\n<|im_start|>user\n" + user.joinToString("\n\n") + " /no_think<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
     }
 
+    /**
+     * GBNF grammar: the exact song structure, and lines written only with the letters of the song's script
+     * (Arabic letters for Arabic dialects, Latin letters otherwise), so the model cannot switch language,
+     * write emojis or empty lines. Styles, tempo and mood come from [SongIdeas], which is more reliable than a small model.
+     */
     fun grammar(idea: SongIdea): String {
-        val head = if (idea.explicitStyles.isEmpty()) {
-            "\"STYLE: \" style \"\\nMOOD: \" mood \"\\n\" "
-        } else ""
-        val styles = catalog.dto.styles.joinToString(" | ") { "\"${it.id}\"" }
-        val moods = catalog.dto.moods.joinToString(" | ") { "\"$it\"" }
+        val arabic = idea.language in ARABIC_LANGS
+        val letters = if (arabic) "\\u0621-\\u064A\\u066E-\\u06D3" else "a-zA-Z\\u00C0-\\u024F"
+        val marks = if (arabic) "\\u064B-\\u065F\\u0670\\u0640\\u060C\\u061B\\u061F" else "'\\u2019"
         return """
-root ::= $head"TITLE: " title "\n[Intro]\n" ln "[Verse 1]\n" ln ln ln ln "[Pre-Chorus]\n" ln ln "[Chorus]\n" ln ln ln ln "[Verse 2]\n" ln ln ln ln "[Bridge]\n" ln ln "[Outro]\n" ln
-style ::= $styles
-mood ::= $moods
-title ::= tc tc{1,50} "\n"
-tc ::= [^\n\[\]<>#*:]
-ln ::= tc [^\n\[\]<>#*]{4,110} "\n"
+root ::= "TITLE: " title "[Intro]\n" ln "[Verse 1]\n" ln ln ln ln "[Pre-Chorus]\n" ln ln "[Chorus]\n" ln ln ln ln "[Verse 2]\n" ln ln ln ln "[Bridge]\n" ln ln "[Outro]\n" ln
+title ::= lc lb{1,40} "\n"
+ln ::= lc lb{6,70} "\n"
+lc ::= [$letters]
+lb ::= [$letters$marks ,.!?()\u2026\u00AB\u00BB-]
 """.trim()
     }
 
     private val sectionOrder = listOf("Intro", "Verse 1", "Pre-Chorus", "Chorus", "Verse 2", "Bridge", "Outro")
 
     fun aiWrite(model: LocalLlm, req: LyricsIn, idea: SongIdea, seed: Int): AiSong? {
-        val text = model.complete(prompt(req, idea, seed), grammar(idea), 1100, 0.8f, seed) { LiveWriting.update(it) }
+        val text = model.complete(prompt(req, idea, seed), grammar(idea), 1100, 0.7f, seed) { LiveWriting.update(it) }
         return parseAi(text, idea)
     }
 
@@ -229,4 +230,8 @@ ln ::= tc [^\n\[\]<>#*]{4,110} "\n"
     }
 
     private fun detect(lines: List<String>) = ideas.detectLanguage(lines.joinToString(" "))
+
+    companion object {
+        val ARABIC_LANGS = setOf("tn", "dz", "ma", "eg", "lb", "msa")
+    }
 }
