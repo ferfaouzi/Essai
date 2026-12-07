@@ -69,6 +69,7 @@ fun SettingsScreen(onLoggedOut: () -> Unit) {
                 LanguageChips()
             }
             if (BuildConfig.OFFLINE) {
+                AceEngineCard()
                 OfflineEngineCard()
                 PremiumCard {
                     SectionTitle(stringResource(R.string.my_data))

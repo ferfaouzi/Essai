@@ -223,8 +223,10 @@ fun StudioScreen(tracker: GenerationTracker, onOpenSong: (String) -> Unit) {
                 vm.generate(tracker)
             }
             if (com.aimusicmaster.app.BuildConfig.OFFLINE) {
-                Text(stringResource(R.string.offline_studio_note), style = MaterialTheme.typography.bodySmall, color = Gold,
-                    modifier = Modifier.testTag("offline_studio_note"))
+                val aceReady = androidx.compose.runtime.remember { com.aimusicmaster.app.local.offline.AceStep.get(App.instance).ready() }
+                Text(stringResource(if (aceReady) R.string.studio_ace_note else R.string.offline_studio_note),
+                    style = MaterialTheme.typography.bodySmall, color = Gold, modifier = Modifier.testTag("offline_studio_note"))
+                if (!aceReady) Text(stringResource(R.string.studio_ace_missing), style = MaterialTheme.typography.bodySmall, color = TextDim)
             }
             Text(stringResource(if (App.instance.session.isLocal) R.string.background_note_local else R.string.background_note), style = MaterialTheme.typography.bodySmall, color = TextDim)
         }

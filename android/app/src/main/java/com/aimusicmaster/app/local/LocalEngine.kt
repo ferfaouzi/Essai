@@ -14,6 +14,7 @@ import com.aimusicmaster.app.data.SongDraftDto
 import com.aimusicmaster.app.flavor.Flavor
 import com.aimusicmaster.app.local.offline.OfflineSongWriter
 import com.aimusicmaster.app.local.offline.PhraseLyricist
+import com.aimusicmaster.app.local.offline.AceStep
 import com.aimusicmaster.app.local.offline.LyricVoice
 import com.aimusicmaster.app.local.offline.SongIdeas
 import com.aimusicmaster.app.local.offline.SynthRenderer
@@ -67,6 +68,11 @@ class LocalEngine(private val context: Context, baseHttp: OkHttpClient) {
 
     /** Voice used for each running job ("fr-FR"…), or "!reason" when the song had to be made without one. */
     private val jobVoices = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /** ACE-Step 1.5 singing engine (offline edition), once its model files are on the phone. */
+    val ace: AceStep by lazy { AceStep.get(context) }
+    private fun aceReady() = offline && ace.ready()
+    private val jobProviders = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     private val provider get() = if (offline) SynthRenderer.PROVIDER else "elevenlabs"
     private val audioExt get() = if (offline) SynthRenderer.EXT else "mp3"
@@ -143,9 +149,48 @@ class LocalEngine(private val context: Context, baseHttp: OkHttpClient) {
     /** Renders audio while moving the progress bar through the "composing" stage (time estimate, like the server). */
     private suspend fun render(
         jobId: String, mj: MusicJob, dest: File, settings: MusicSettingsDto, melody: Boolean = true, language: String = "",
+        useAce: Boolean = false,
     ) {
+        if (useAce) return renderAce(jobId, mj, dest, settings, language)
         if (offline) return renderLocal(jobId, mj, dest, settings, melody, language)
         renderRemote(jobId, mj, dest)
+    }
+
+    /** ACE-Step on the phone: the model sings the lyrics over its own arrangement (real progress, cancellable). */
+    private fun renderAce(jobId: String, mj: MusicJob, dest: File, s: MusicSettingsDto, language: String) {
+        progress(jobId, 0.14, "ace_planning")
+        // the lyrics AI and the singing engine do not fit in memory together on an 8 GB phone
+        try { Flavor.localLlm(context)?.release() } catch (_: Exception) {}
+        val lyrics = mj.plan.filter { it.lines.isNotEmpty() }.joinToString("\n\n") { "[${it.name}]\n" + it.lines.joinToString("\n") }
+        val style = s.styles.firstNotNullOfOrNull { catalog.styleById[it] }
+        val bpm = s.bpm ?: style?.bpm?.let { (it.getOrElse(0) { 90 } + it.getOrElse(1) { 120 }) / 2 }
+        val words = mj.plan.flatMap { it.lines }.joinToString("\n")
+        val lang = if (words.isBlank()) language else SongIdeas(catalog).detectLanguage(words).let { d ->
+            if (AceStep.vocalLanguage(d) == AceStep.vocalLanguage(language)) language else d
+        }
+        val caption = listOf(mj.styleLine, style?.descriptor ?: "").filter { it.isNotBlank() }.joinToString(". ")
+        val instrumental = mj.instrumental || lyrics.isBlank()
+        var last = 0.0
+        try {
+            ace.generate(
+                AceStep.Request(caption, lyrics, instrumental, lang, (mj.durationMs / 1000).coerceIn(10, 600), bpm,
+                    (mj.seed ?: 1).coerceAtLeast(0)), dest,
+                { f, stage ->
+                    val p = 0.14 + 0.76 * f
+                    if (p - last >= 0.01 || stage != store.job(jobId)?.stage) { last = p; progress(jobId, p, stage) }
+                },
+                { store.job(jobId)?.status == "cancelled" })
+            jobProviders[jobId] = AceStep.PROVIDER
+        } catch (e: com.aimusicmaster.app.synth.RenderCancelled) {
+            dest.delete()
+            throw CancellationException("cancelled")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            android.util.Log.e("LocalEngine", "ACE-Step failed", e)
+            dest.delete()
+            throw ApiException("ace_failed")
+        }
     }
 
     /** Local synth: real progress from the renderer, cancellable between audio blocks. */
@@ -253,9 +298,10 @@ class LocalEngine(private val context: Context, baseHttp: OkHttpClient) {
         val plan = builder.sectionPlan(lyricsText, g.settings, instrumental)
         val seed = g.seed ?: kotlin.random.Random.nextInt(0, Int.MAX_VALUE)
         val id = UUID.randomUUID().toString()
-        val audio = File(store.audioDir, "$id.$audioExt")
+        val useAce = aceReady()
+        val audio = File(store.audioDir, "$id.${if (useAce) "mp3" else audioExt}")
         render(jobId, MusicJob(styleLine, prompt, plan, lyricsText.isNotBlank(), instrumental,
-            g.settings.durationSeconds * 1000, seed, g.settings.quality), audio, g.settings, language = g.language)
+            g.settings.durationSeconds * 1000, seed, g.settings.quality), audio, g.settings, language = g.language, useAce = useAce)
         val stored = g.copy(lyrics = lyricsText, title = title, seed = seed)
         return storeSong(jobId, id, audio, title, lyricsText, styleLine, prompt, g.language, instrumental,
             buildJsonObject { put("generate", AppJson.encodeToJsonElement(GenerateIn.serializer(), stored)) }, parentId)
@@ -298,13 +344,14 @@ class LocalEngine(private val context: Context, baseHttp: OkHttpClient) {
         val plan = builder.sectionPlan(extra, settings, instrumental)
         val work = File(context.cacheDir, "extend-$jobId").apply { mkdirs() }
         try {
-            val part = File(work, "part.$audioExt")
+            val useAce = aceReady()
+            val part = File(work, "part.${if (useAce) "mp3" else audioExt}")
             val parentSeed = parent.settings["generate"]?.jsonObject?.get("seed")?.jsonPrimitive?.content?.toIntOrNull()
             render(jobId, MusicJob(parent.style,
                 "Seamless continuation of an existing song: same key, tempo, instrumentation, mix and singer. " +
                     "Starts mid-song, no intro.\n" + parent.generationPrompt,
                 plan.filter { it.kind != "intro" }.ifEmpty { plan }, extra.isNotEmpty(), instrumental, e.extraSeconds * 1000, parentSeed),
-                part, settings, language = parent.language)
+                part, settings, language = parent.language, useAce = useAce)
             progress(jobId, 0.9, "merging")
             val id = UUID.randomUUID().toString()
             val out = File(store.audioDir, "$id.m4a")
@@ -338,7 +385,7 @@ class LocalEngine(private val context: Context, baseHttp: OkHttpClient) {
         store.putSong(LocalSong(id = id, parentId = parentId, title = title.take(200), lyrics = lyrics, style = style,
             generationPrompt = prompt, language = language, instrumental = instrumental, settings = settings,
             audioFile = audio.absolutePath, coverFile = cover.absolutePath, durationMs = info.durationMs,
-            sampleRate = info.sampleRate, channels = info.channels, bitrate = info.bitrate, waveform = wf, provider = provider,
+            sampleRate = info.sampleRate, channels = info.channels, bitrate = info.bitrate, waveform = wf, provider = jobProviders.remove(jobId) ?: provider,
             voice = jobVoices.remove(jobId) ?: ""))
         return id
     }

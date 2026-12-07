@@ -313,6 +313,7 @@ fun errorMessage(code: String): String = stringResource(
         code == "local_elevenlabs_key_missing" -> R.string.err_local_elevenlabs_key
         code == "provider_quota_exceeded" -> R.string.err_quota
         code == "audio_processing_failed" -> R.string.err_audio_processing
+        code == "ace_failed" -> R.string.err_ace_failed
         code == "too_many_active_jobs" -> R.string.err_too_many_jobs
         code == "not_available_offline_mode" -> R.string.err_not_available_local
         code == "daily_limit_reached" -> R.string.err_daily_limit

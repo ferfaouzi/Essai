@@ -2,6 +2,18 @@
 <resources>
     <string name="about">À propos</string>
     <string name="account">Compte</string>
+    <string name="ace_delete">Supprimer le moteur de chant (libère 3,3 Go)</string>
+    <string name="ace_desc">De vraies chansons chantées par l\'IA, créées sur ce téléphone. Un seul téléchargement gratuit de 3,3 Go, sans compte. Ensuite tout marche sans Internet.</string>
+    <string name="ace_download">Télécharger (3,3 Go)</string>
+    <string name="ace_downloading">Téléchargement du moteur de chant…</string>
+    <string name="ace_engine_missing">Le moteur de chant n\'est pas inclus dans cette version de l\'application.</string>
+    <string name="ace_error">Téléchargement interrompu (%1$s). Vérifiez la connexion et appuyez de nouveau sur Télécharger : il reprend là où il s\'est arrêté.</string>
+    <string name="ace_low_ram">Ce téléphone a moins de 6 Go de RAM : le moteur de chant ne peut pas y fonctionner.</string>
+    <string name="ace_pause">Pause</string>
+    <string name="ace_progress">%1$s sur %2$s</string>
+    <string name="ace_ready">Installé : vos chansons sont chantées par l\'IA sur ce téléphone, sans Internet.</string>
+    <string name="ace_title">Moteur de chant (ACE-Step 1.5)</string>
+    <string name="ace_wifi">Utilisez le Wi-Fi : 3,3 Go. L\'app peut rester en arrière-plan.</string>
     <string name="advanced_idea_hint">Optionnel : décrivez la chanson si vous laissez les paroles vides</string>
     <string name="ai_songwriter">Parolier IA</string>
     <string name="all">Tout</string>
@@ -53,6 +65,7 @@
     <string name="elevenlabs_key">Clé API ElevenLabs – musique</string>
     <string name="email">E-mail</string>
     <string name="engine_value">Moteur musical : %1$s</string>
+    <string name="err_ace_failed">Le moteur de chant s\'est arrêté. Réessayez ; si cela recommence, redémarrez le téléphone.</string>
     <string name="err_audio_processing">Le fichier audio n\'a pas pu être traité sur le téléphone.</string>
     <string name="err_bad_credentials">E-mail ou mot de passe incorrect.</string>
     <string name="err_bad_url">L\'adresse du serveur n\'est pas valide.</string>
@@ -213,6 +226,9 @@
     <string name="song_type">Type de chanson</string>
     <string name="song_voice">Voix : %1$s (parlée, lue par le téléphone)</string>
     <string name="songs_count">%1$d chansons</string>
+    <string name="stage_ace_mixing">Finalisation de l\'audio…</string>
+    <string name="stage_ace_planning">Composition de la mélodie…</string>
+    <string name="stage_ace_singing">Chant et musique…</string>
     <string name="stage_cancelled">Arrêté</string>
     <string name="stage_composing">Composition musique et voix…</string>
     <string name="stage_done">Prêt</string>
@@ -227,6 +243,8 @@
     <string name="standalone_explainer">Les chansons sont générées directement depuis ce téléphone avec vos propres clés API Claude et ElevenLabs. Les clés sont chiffrées sur ce téléphone (Android Keystore) et ne sont envoyées qu\'à Anthropic et ElevenLabs.</string>
     <string name="standalone_mode">Mode autonome (sans serveur)</string>
     <string name="stop">Arrêter</string>
+    <string name="studio_ace_missing">Pour un vrai chant, installez le moteur de chant dans Réglages (téléchargement unique de 3,3 Go).</string>
+    <string name="studio_ace_note">Les chansons sont chantées par l\'IA sur votre téléphone (ACE-Step). C\'est lent : comptez plusieurs minutes par minute de chanson. Vous pouvez quitter l\'app pendant ce temps.</string>
     <string name="studio_subtitle">Créez une chanson complète à partir d\'une idée</string>
     <string name="styles">Styles</string>
     <string name="styles_mix">Styles (mélangez jusqu\'à 4)</string>

@@ -3,6 +3,18 @@
     <string name="app_name" translatable="false">AI Music Master</string>
     <string name="about">About</string>
     <string name="account">Account</string>
+    <string name="ace_delete">Delete the singing engine (frees 3.3 GB)</string>
+    <string name="ace_desc">Real AI songs with sung vocals, made on this phone. One-time free download of 3.3 GB, no account. After that it works without Internet.</string>
+    <string name="ace_download">Download (3.3 GB)</string>
+    <string name="ace_downloading">Downloading the singing engine…</string>
+    <string name="ace_engine_missing">The singing engine is not part of this version of the app.</string>
+    <string name="ace_error">Download stopped (%1$s). Check the connection and tap Download again: it resumes where it stopped.</string>
+    <string name="ace_low_ram">This phone has less than 6 GB of RAM: the singing engine cannot run on it.</string>
+    <string name="ace_pause">Pause</string>
+    <string name="ace_progress">%1$s of %2$s</string>
+    <string name="ace_ready">Installed: your songs are sung by the AI on this phone, without Internet.</string>
+    <string name="ace_title">Singing engine (ACE-Step 1.5)</string>
+    <string name="ace_wifi">Use Wi-Fi: 3.3 GB. Keep the app open or leave it in the background.</string>
     <string name="advanced_idea_hint">Optional: describe the song if you leave the lyrics empty</string>
     <string name="ai_songwriter">AI songwriter</string>
     <string name="all">All</string>
@@ -54,6 +66,7 @@
     <string name="elevenlabs_key">ElevenLabs API key – music</string>
     <string name="email">Email</string>
     <string name="engine_value">Music engine: %1$s</string>
+    <string name="err_ace_failed">The singing engine stopped. Try again; if it happens again, restart the phone.</string>
     <string name="err_audio_processing">The audio file could not be processed on the phone.</string>
     <string name="err_bad_credentials">Wrong email or password.</string>
     <string name="err_bad_url">The server address is not valid.</string>
@@ -214,6 +227,9 @@
     <string name="song_type">Song type</string>
     <string name="song_voice">Voice: %1$s (spoken, read by the phone)</string>
     <string name="songs_count">%1$d songs</string>
+    <string name="stage_ace_mixing">Finishing the audio…</string>
+    <string name="stage_ace_planning">Composing the melody…</string>
+    <string name="stage_ace_singing">Singing and music…</string>
     <string name="stage_cancelled">Stopped</string>
     <string name="stage_composing">Composing music and vocals…</string>
     <string name="stage_done">Ready</string>
@@ -228,6 +244,8 @@
     <string name="standalone_explainer">Songs are generated directly from this phone with your own Claude and ElevenLabs API keys. The keys are encrypted on this phone (Android Keystore) and are only sent to Anthropic and ElevenLabs.</string>
     <string name="standalone_mode">Standalone mode (no server)</string>
     <string name="stop">Stop</string>
+    <string name="studio_ace_missing">For real singing, install the singing engine in Settings (one-time 3.3 GB download).</string>
+    <string name="studio_ace_note">Songs are sung by the AI on your phone (ACE-Step). It is slow: count several minutes per minute of song. You can leave the app meanwhile.</string>
     <string name="studio_subtitle">Create a full song from one idea</string>
     <string name="styles">Styles</string>
     <string name="styles_mix">Styles (mix up to 4)</string>

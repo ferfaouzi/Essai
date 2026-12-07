@@ -173,6 +173,8 @@ jobs:
           key: qwen3-1.7b-q4_k_m-v1
       - name: Bundle the AI model (checksum verified)
         run: bash tools/ci/fetch-model.sh "$RUNNER_TEMP/model" arm64-v8a
+      - name: Build the ACE-Step singing engine (arm64-v8a)
+        run: bash tools/ci/build-acestep.sh "$RUNNER_TEMP/acestep" arm64-v8a
       - name: Release keystore (optional, from repository secrets)
         env:
           KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
@@ -263,6 +265,8 @@ jobs:
           key: qwen3-1.7b-q4_k_m-v1
       - name: Bundle the AI model (checksum verified)
         run: bash tools/ci/fetch-model.sh "$RUNNER_TEMP/model" x86_64
+      - name: Build the ACE-Step singing engine (x86_64)
+        run: bash tools/ci/build-acestep.sh "$RUNNER_TEMP/acestep" x86_64
       - name: Build the offline debug APK and its tests (x86_64)
         working-directory: android
         env:

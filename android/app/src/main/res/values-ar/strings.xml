@@ -2,6 +2,18 @@
 <resources>
     <string name="about">حول التطبيق</string>
     <string name="account">الحساب</string>
+    <string name="ace_delete">امسح محرّك الغناء (يفرّغ 3.3 جيغا)</string>
+    <string name="ace_desc">أغاني حقيقية بصوت يغنّي بالذكاء الاصطناعي، تتعمل في التليفون. تحميل وحيد مجاني 3.3 جيغا بلا حساب، ومن بعد يخدم بلا إنترنت.</string>
+    <string name="ace_download">تحميل (3.3 جيغا)</string>
+    <string name="ace_downloading">قاعد نحمّل في محرّك الغناء…</string>
+    <string name="ace_engine_missing">محرّك الغناء موش موجود في النسخة هاذي من التطبيق.</string>
+    <string name="ace_error">التحميل وقف (%1$s). ثبّت في الكونيكسيون وانزل مرّة أخرى على تحميل: يكمّل منين وقف.</string>
+    <string name="ace_low_ram">التليفون فيه أقل من 6 جيغا رام: محرّك الغناء ما ينجمش يخدم فيه.</string>
+    <string name="ace_pause">وقّف</string>
+    <string name="ace_progress">%1$s من %2$s</string>
+    <string name="ace_ready">مثبّت: الأغاني يغنّيها الذكاء الاصطناعي في التليفون، بلا إنترنت.</string>
+    <string name="ace_title">محرّك الغناء (ACE-Step 1.5)</string>
+    <string name="ace_wifi">استعمل الويفي: 3.3 جيغا. التطبيق ينجم يقعد في الخلفية.</string>
     <string name="advanced_idea_hint">اختياري: وصّف الأغنية إذا خلّيت الكلمات فارغة</string>
     <string name="ai_songwriter">كاتب الأغاني بالذكاء الاصطناعي</string>
     <string name="all">الكل</string>
@@ -53,6 +65,7 @@
     <string name="elevenlabs_key">مفتاح ElevenLabs – الموسيقى</string>
     <string name="email">البريد الإلكتروني</string>
     <string name="engine_value">محرك الموسيقى: %1$s</string>
+    <string name="err_ace_failed">محرّك الغناء وقف. عاود؛ وإذا عاودت، طفّي التليفون وشعّلو.</string>
     <string name="err_audio_processing">ما نجمناش نعالجو الملف الصوتي في التليفون.</string>
     <string name="err_bad_credentials">البريد أو كلمة السر غالطين.</string>
     <string name="err_bad_url">عنوان السيرفر موش صحيح.</string>
@@ -213,6 +226,9 @@
     <string name="song_type">نوع الأغنية</string>
     <string name="song_voice">الصوت: %1$s (كلام، يقراه التليفون)</string>
     <string name="songs_count">%1$d أغنية</string>
+    <string name="stage_ace_mixing">تكميل الصوت…</string>
+    <string name="stage_ace_planning">تلحين الميلودي…</string>
+    <string name="stage_ace_singing">الغناء والموسيقى…</string>
     <string name="stage_cancelled">وقفت</string>
     <string name="stage_composing">تلحين الموسيقى والغناء…</string>
     <string name="stage_done">جاهزة</string>
@@ -227,6 +243,8 @@
     <string name="standalone_explainer">الأغاني تتولّد مباشرة من هالتليفون بمفاتيح Claude و ElevenLabs متاعك. المفاتيح مشفّرة في التليفون (Android Keystore) وما تتبعثش كان لـ Anthropic و ElevenLabs.</string>
     <string name="standalone_mode">الوضع المستقل (بلا سيرفر)</string>
     <string name="stop">وقّف</string>
+    <string name="studio_ace_missing">باش يكون فما غناء حقيقي، ثبّت محرّك الغناء من الإعدادات (تحميل وحيد 3.3 جيغا).</string>
+    <string name="studio_ace_note">الأغاني يغنّيها الذكاء الاصطناعي في التليفون (ACE-Step). ياخذ وقت: احسب برشا دقايق على كل دقيقة أغنية. تنجم تخرج من التطبيق في الأثناء.</string>
     <string name="studio_subtitle">اصنع أغنية كاملة من فكرة وحدة</string>
     <string name="styles">الستايلات</string>
     <string name="styles_mix">الستايلات (اخلط حتى 4)</string>
