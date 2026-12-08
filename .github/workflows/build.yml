@@ -291,7 +291,7 @@ jobs:
           api-level: ${{ matrix.api }}
           arch: x86_64
           target: ${{ matrix.target }}
-          ram-size: 6144M
+          ram-size: ${{ matrix.api == 33 && '6144M' || '4096M' }}
           disk-size: 12G
           cores: 4
           disable-animations: true
