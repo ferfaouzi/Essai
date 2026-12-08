@@ -69,4 +69,21 @@ adb shell input keyevent 82
 echo "airplane_mode_on after reboot=$(adb shell settings get global airplane_mode_on)"
 airplane_on
 run_class AfterRebootTest reboot.txt
+
+# ACE-Step singing engine (one API level): model files from the runner, programs from the APK, still in airplane mode.
+if [ -n "${ACE_MODELS:-}" ] && [ -d "$ACE_MODELS" ]; then
+  echo "---- ACE-Step ----"
+  adb shell run-as $APP mkdir -p files/acestep
+  for f in "$ACE_MODELS"/*.gguf; do
+    adb exec-in run-as $APP sh -c "cat > files/acestep/$(basename "$f")" < "$f" || fail "push $(basename "$f")"
+  done
+  adb shell run-as $APP sh -c "echo ok > files/acestep/.verified"
+  adb shell run-as $APP ls -la files/acestep
+  adb shell cat /proc/meminfo | head -2
+  run_class AceSongTest ace.txt
+  for s in $(adb shell run-as $APP ls files/studio/audio | tr -d '\r' | grep '\.mp3$'); do
+    adb exec-out run-as $APP cat "files/studio/audio/$s" > "../ace-emulator-$s"
+  done
+  ls -la ../ace-emulator-* 2>/dev/null
+fi
 echo "ALL OFFLINE TESTS PASSED"

@@ -279,8 +279,8 @@ class AceStep(context: Context) {
 
         val FILES = listOf(
             ModelFile("Qwen3-Embedding-0.6B-Q8_0.gguf", 784_144_960, "972f23255e46adfe744a0eb9a0039f3c63988f65753b0968d776e8b27168c321"),
-            ModelFile(LM_MODEL, 709_846_656, "bdaf9e292d4470f31c19cafeaca1b74936a114667e3a85e5d33b65247e9908ec"),
-            ModelFile(DIT_MODEL, 1_445_710_272, "55b4d8514850f3d0f82536f37e99673aaf48df802b5ae5b153eea32a2e2daa5e"),
+            ModelFile("acestep-5Hz-lm-0.6B-Q8_0.gguf", 709_846_656, "bdaf9e292d4470f31c19cafeaca1b74936a114667e3a85e5d33b65247e9908ec"),
+            ModelFile("acestep-v15-turbo-Q4_K_M.gguf", 1_445_710_272, "55b4d8514850f3d0f82536f37e99673aaf48df802b5ae5b153eea32a2e2daa5e"),
             ModelFile("vae-BF16.gguf", 337_420_928, "0599862ac5d15cd308e1d2e368373aea6c02e25ebd1737ad4a4562a0901b0ef8"),
         )
         val TOTAL = FILES.sumOf { it.size }
