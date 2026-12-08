@@ -83,10 +83,11 @@ if [ "${ACE_TEST:-}" = 1 ]; then
   adb shell run-as $APP ls -la files/acestep
   airplane_on
   adb shell cat /proc/meminfo | head -2
-  run_class AceSongTest ace.txt
+  adb shell am instrument -w -r -e class "com.aimusicmaster.app.AceSongTest" "$RUNNER" | tee ace.txt
   for s in $(adb shell run-as $APP ls files/studio/audio | tr -d '\r' | grep '\.mp3$'); do
     adb exec-out run-as $APP cat "files/studio/audio/$s" > "../ace-emulator-$s"
   done
   ls -la ../ace-emulator-* 2>/dev/null
+  grep -q "OK (1 test)" ace.txt || fail "AceSongTest"
 fi
 echo "ALL OFFLINE TESTS PASSED"

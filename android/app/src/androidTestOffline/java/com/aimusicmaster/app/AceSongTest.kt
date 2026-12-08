@@ -106,14 +106,14 @@ class AceSongTest {
         t = System.currentTimeMillis()
         val inst = runBlocking {
             repo.generate(GenerateIn(mode = "instrumental", title = "Gasba", instrumental = true, seed = 3,
-                settings = MusicSettingsDto(styles = listOf("gasba"), vocals = "none", durationSeconds = 20)))
+                settings = MusicSettingsDto(styles = listOf("gasba"), vocals = "none", durationSeconds = 30)))
         }.getOrThrow()
         assertEquals("succeeded", waitJob(inst.id, 60 * 60_000L))
         val isong = runBlocking { repo.song(runBlocking { repo.job(inst.id) }.getOrThrow().songId!!) }.getOrThrow()
         val iinfo = AudioTools.info(LocalAudio.fileOf(isong.audioUrl))
         report("ace-instrumental", "made in ${(System.currentTimeMillis() - t) / 1000}s: ${iinfo.durationMs / 1000}s provider=${isong.provider}")
         assertEquals(AceStep.PROVIDER, isong.provider)
-        assertTrue(iinfo.durationMs in 15_000..30_000)
+        assertTrue("duration ${iinfo.durationMs}", iinfo.durationMs in 24_000..40_000)
 
         val tx = TrafficStats.getUidTxBytes(uid) - tx0; val rx = TrafficStats.getUidRxBytes(uid) - rx0
         report("traffic", "during ACE-Step generation: tx $tx, rx $rx bytes")
