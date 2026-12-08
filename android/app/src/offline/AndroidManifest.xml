@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
-    <!-- Offline edition: the app cannot reach the Internet at all (no permission), so nothing can ever be sent. -->
-    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+      Offline edition. The INTERNET permission (from the main manifest) is used for one thing only: the one-time
+      download of the ACE-Step singing engine (public files from huggingface.co, no account). Lyrics, music, singing,
+      saving and playback never use the network; the emulator tests run them in airplane mode and check that the app
+      sent and received 0 bytes. Decided with the owner on 2026-12-08.
+    -->
 </manifest>

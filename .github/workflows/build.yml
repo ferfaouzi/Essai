@@ -207,7 +207,8 @@ jobs:
           [ "$SIZE" -lt 1610612736 ] || { echo "APK larger than 1.5 GB"; exit 1; }
           unzip -l "$APK" | grep -E "lib/arm64-v8a/(libaimm_model|libaimm_llm|libllama|libggml)" 
           unzip -l "$APK" | grep -q "lib/arm64-v8a/libaimm_model.so" || { echo "model missing from APK"; exit 1; }
-          if $BT/aapt2 dump permissions "$APK" | grep -q "android.permission.INTERNET"; then echo "INTERNET permission present"; exit 1; fi
+          # INTERNET is used only for the one-time singing-engine download (src/offline/AndroidManifest.xml)
+          for lib in libace_lm.so libace_synth.so; do unzip -l "$APK" | grep -q "lib/arm64-v8a/$lib" || { echo "$lib missing from the APK"; exit 1; }; done
           $BT/aapt2 dump permissions "$APK"
           $BT/apksigner verify --print-certs "$APK" | head -5
           mkdir -p out && cp "$APK" out/AIMusicMaster-Offline-release.apk
@@ -279,9 +280,6 @@ jobs:
           # the emulator needs the disk: keep only the two APKs
           rm -rf app/build/intermediates app/build/tmp llm/build llm/.cxx app/src/offline/jniLibs "$RUNNER_TEMP/model" ~/.gradle/caches/transforms-*
           df -h /
-      - name: ACE-Step model files for the singing test (checksum verified)
-        if: matrix.api == 33
-        run: bash tools/ci/fetch-ace-models.sh /home/runner/acemodels
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -301,7 +299,7 @@ jobs:
           working-directory: android
           script: bash ../tools/ci/offline-e2e.sh ../offline-e2e-${{ matrix.api }}.txt
         env:
-          ACE_MODELS: ${{ matrix.api == 33 && '/home/runner/acemodels' || '' }}
+          ACE_TEST: ${{ matrix.api == 33 && '1' || '' }}
       - name: Publish the songs sung on the emulator (for listening)
         if: always() && matrix.api == 33
         env: { GH_TOKEN: "${{ github.token }}" }

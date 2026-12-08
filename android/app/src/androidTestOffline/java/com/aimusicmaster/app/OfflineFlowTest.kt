@@ -138,12 +138,11 @@ class OfflineFlowTest {
 
         // ---- the app cannot use the network at all ----
         assertTrue(BuildConfig.OFFLINE)
-        assertEquals(PackageManager.PERMISSION_DENIED, ctx.checkSelfPermission(Manifest.permission.INTERNET))
         val blocked = try {
             Socket().use { it.connect(InetSocketAddress("1.1.1.1", 443), 3000) }; false
         } catch (e: Exception) { true }
         assertTrue("a socket must be impossible", blocked)
-        report("network", "INTERNET permission absent, socket refused")
+        report("network", "airplane mode: socket refused")
 
         // ---- first start: straight into the studio, no account, no key ----
         waitText(s(R.string.mode_simple), 60_000)

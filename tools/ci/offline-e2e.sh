@@ -55,7 +55,6 @@ adb install -r -t "$APK" || fail "install"
 echo "install took $(( $(date +%s) - t0 ))s"
 adb install -r -t "$TEST_APK" || fail "install test apk"
 adb shell pm grant $APP android.permission.POST_NOTIFICATIONS 2>/dev/null
-adb shell dumpsys package $APP | grep -i "android.permission.INTERNET" && fail "INTERNET permission present" || echo "no INTERNET permission (ok)"
 install_tts
 airplane_on
 run_class OfflineFlowTest flow.txt
@@ -70,15 +69,19 @@ echo "airplane_mode_on after reboot=$(adb shell settings get global airplane_mod
 airplane_on
 run_class AfterRebootTest reboot.txt
 
-# ACE-Step singing engine (one API level): model files from the runner, programs from the APK, still in airplane mode.
-if [ -n "${ACE_MODELS:-}" ] && [ -d "$ACE_MODELS" ]; then
+# ACE-Step singing engine (one API level): network on for the one-time download from Settings, then airplane
+# mode again for the sung song and the instrumental.
+if [ "${ACE_TEST:-}" = 1 ]; then
   echo "---- ACE-Step ----"
-  adb shell run-as $APP mkdir -p files/acestep
-  for f in "$ACE_MODELS"/*.gguf; do
-    adb exec-in run-as $APP sh -c "cat > files/acestep/$(basename "$f")" < "$f" || fail "push $(basename "$f")"
-  done
-  adb shell run-as $APP sh -c "echo ok > files/acestep/.verified"
+  adb shell cmd connectivity airplane-mode disable 2>/dev/null || {
+    adb shell settings put global airplane_mode_on 0
+    adb shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state false > /dev/null 2>&1
+  }
+  adb shell svc wifi enable; adb shell svc data enable; sleep 10
+  adb shell df -h /data | tail -1
+  run_class AceDownloadTest ace-download.txt
   adb shell run-as $APP ls -la files/acestep
+  airplane_on
   adb shell cat /proc/meminfo | head -2
   run_class AceSongTest ace.txt
   for s in $(adb shell run-as $APP ls files/studio/audio | tr -d '\r' | grep '\.mp3$'); do
