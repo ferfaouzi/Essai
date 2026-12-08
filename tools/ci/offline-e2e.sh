@@ -32,11 +32,11 @@ install_tts() {
   adb install -r "${RUNNER_TEMP:-/tmp}/espeak.apk" || { echo "tts: install failed"; return 0; }
   adb shell settings put secure tts_default_synth $pkg
   # first start unpacks the voice data shipped in the APK
-  adb shell am start -W -a android.speech.tts.engine.INSTALL_TTS_DATA -p $pkg > /dev/null 2>&1
+  timeout 60 adb shell am start -W -a android.speech.tts.engine.INSTALL_TTS_DATA -p $pkg > /dev/null 2>&1
   sleep 10
-  adb shell am start -W -a android.speech.tts.engine.CHECK_TTS_DATA -p $pkg > /dev/null 2>&1
+  timeout 60 adb shell am start -W -a android.speech.tts.engine.CHECK_TTS_DATA -p $pkg > /dev/null 2>&1
   sleep 5
-  adb shell input keyevent 4
+  timeout 20 adb shell input keyevent 4
   adb shell am force-stop $pkg
   echo "tts: eSpeak NG (versionCode $vc) installed, default engine=$(adb shell settings get secure tts_default_synth)"
 }
