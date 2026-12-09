@@ -19,6 +19,7 @@ jobs:
       ACE_HOST_FLAGS: -march=armv8.2-a+dotprod+fp16
       M: ${{ github.workspace }}/../ace-models
       BENCH_OPT: "1"
+      BENCH_CASES: ar30:ar:30 instr30:instrumental:30
       # the app's decoder settings (AceStep.kt: VAE_CHUNK / VAE_OVERLAP)
       OPT_SYNTH_ARGS: --vae-chunk 256 --vae-overlap 8
     steps:
