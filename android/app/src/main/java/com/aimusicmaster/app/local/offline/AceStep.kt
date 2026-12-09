@@ -166,12 +166,13 @@ class AceStep(context: Context) {
      */
     @kotlinx.serialization.Serializable
     data class Timings(
+        // first-song guesses: ARM bench (2 cores, phone instruction set) x 1.3, corrected after every song
         val prep: Double = 25.0,            // fixed: models load + song metadata
-        val musicPerSec: Double = 1.6,      // melody codes
-        val voicePerSec: Double = 6.0,      // diffusion, 8 steps, plus decoder load
-        val renderPerSec: Double = 6.0,     // audio decoder
-        val master: Double = 3.0,           // fixed
-        val exportPerSec: Double = 0.15,    // MP3
+        val musicPerSec: Double = 0.75,     // melody codes
+        val voicePerSec: Double = 6.0,      // decoder load, text encoding, 8 diffusion steps
+        val renderPerSec: Double = 2.6,     // audio decoder
+        val master: Double = 2.0,           // fixed
+        val exportPerSec: Double = 0.05,    // MP3
         val learned: Int = 0,
     ) {
         fun estimate(stage: Stage, secs: Int): Double = when (stage) {
