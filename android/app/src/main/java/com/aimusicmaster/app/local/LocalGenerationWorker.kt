@@ -16,6 +16,10 @@ import androidx.work.workDataOf
 import com.aimusicmaster.app.App
 import com.aimusicmaster.app.BuildConfig
 import com.aimusicmaster.app.R
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 /**
  * Runs a standalone-mode generation job on the phone. It is promoted to a foreground worker (visible notification)
@@ -23,16 +27,19 @@ import com.aimusicmaster.app.R
  */
 class LocalGenerationWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
-    override suspend fun getForegroundInfo(): ForegroundInfo {
-        val n = NotificationCompat.Builder(applicationContext, App.CHANNEL_JOBS)
+    override suspend fun getForegroundInfo(): ForegroundInfo = info(null)
+
+    /** Notification with the real percentage once the job has one (the user can follow it from other apps). */
+    private fun info(percent: Int?): ForegroundInfo {
+        val b = NotificationCompat.Builder(applicationContext, App.CHANNEL_JOBS)
             .setSmallIcon(R.drawable.ic_stat_music)
             .setContentTitle(applicationContext.getString(R.string.notif_generating))
             .setOngoing(true)
             .setSilent(true)
-            .setProgress(0, 0, true)
-            .build()
+            .setOnlyAlertOnce(true)
+        if (percent == null) b.setProgress(0, 0, true) else b.setProgress(100, percent, false).setContentText("$percent %")
         val id = (inputData.getString(KEY_JOB) ?: "").hashCode() xor 0x5a5a
-        return ForegroundInfo(id, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        return ForegroundInfo(id, b.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
     }
 
     override suspend fun doWork(): Result {
@@ -42,7 +49,24 @@ class LocalGenerationWorker(context: Context, params: WorkerParameters) : Corout
         } catch (_: Exception) {
             // Android 12+ refuses foreground promotion from the background; the job still runs as expedited work.
         }
-        App.instance.local.run(jobId)
+        coroutineScope {
+            val notifier = launch {
+                var last = -1
+                while (isActive) {
+                    delay(3000)
+                    val pct = App.instance.local.store.job(jobId)?.progress?.let { (it * 100).toInt() } ?: continue
+                    if (pct != last) {
+                        last = pct
+                        try { setForeground(info(pct)) } catch (_: Exception) {}
+                    }
+                }
+            }
+            try {
+                App.instance.local.run(jobId)
+            } finally {
+                notifier.cancel()
+            }
+        }
         return Result.success()
     }
 

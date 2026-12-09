@@ -293,4 +293,14 @@
     <string name="write_lyrics">Write the lyrics</string>
     <string name="writing_in_progress">The AI songwriter is working (about 30–90 s)…</string>
     <string name="yes">yes</string>
+    <string name="stage_ace_prep">Step 1/6 · Preparing…</string>
+    <string name="stage_ace_music">Step 2/6 · Composing the music…</string>
+    <string name="stage_ace_voice">Step 3/6 · Singing and instruments…</string>
+    <string name="stage_ace_instruments">Step 3/6 · Playing the instruments…</string>
+    <string name="stage_ace_render">Step 4/6 · Rendering the audio…</string>
+    <string name="stage_ace_master">Step 5/6 · Mixing and mastering…</string>
+    <string name="stage_ace_export">Step 6/6 · Exporting the MP3…</string>
+    <string name="stage_waiting">Waiting for the song in progress…</string>
+    <string name="job_elapsed">%1$s elapsed</string>
+    <string name="job_remaining">about %1$s left</string>
 </resources>

@@ -1,0 +1,230 @@
+diff --git a/src/audio-io.h b/src/audio-io.h
+index 5f59b76..32f812d 100644
+--- a/src/audio-io.h
++++ b/src/audio-io.h
+@@ -1,4 +1,5 @@
+ #pragma once
++#include <atomic>
+ // audio-io.h: unified audio read/write for WAV and MP3.
+ // Reads any WAV (PCM16/float32, mono/stereo, any rate) or MP3.
+ // Writes WAV (16-bit PCM) or MP3 (via mp3enc).
+@@ -656,6 +657,8 @@ static std::string audio_encode_mp3(const float * audio,
+     auto t_start = std::chrono::steady_clock::now();
+ 
+     std::vector<std::string> results(n_threads);
++    std::atomic<int>         done_samples(0);
++    const int                total_secs = (enc_T + enc_sr - 1) / enc_sr;
+ 
+     // worker: encode one chunk with a private encoder instance.
+     // feeds 1-second sub-chunks for cancel responsiveness.
+@@ -713,6 +716,9 @@ static std::string audio_encode_mp3(const float * audio,
+                 break;
+             }
+             int len = (p + sub <= chunk_len) ? sub : (chunk_len - p);
++            if (tid == 0 && p > 0) {
++                fprintf(stderr, "[MP3] Progress %d/%d\n", done_samples.load() / enc_sr, total_secs);
++            }
+ 
+             float * buf = (float *) malloc((size_t) len * 2 * sizeof(float));
+             if (!buf) {
+@@ -726,6 +732,7 @@ static std::string audio_encode_mp3(const float * audio,
+             const uint8_t * mp3 = mp3enc_encode(e, buf, len, &sz);
+             results[tid].append((const char *) mp3, (size_t) sz);
+             free(buf);
++            done_samples += len;
+         }
+ 
+         int             flush_sz = 0;
+diff --git a/src/dit.h b/src/dit.h
+index 54f7f8f..6d30065 100644
+--- a/src/dit.h
++++ b/src/dit.h
+@@ -370,6 +370,8 @@ static bool dit_ggml_load(DiTGGML *    m,
+                 }
+             }
+         } else {
++            // read through weight views (Q rows, KV rows): keep the plain layout
++            m->wctx.no_repack.push_back(ly.ca_qkv);
+             if (i == 0) {
+                 fprintf(stderr, "[DiT] Cross-attn: Q+K+V fused\n");
+             }
+@@ -429,8 +431,8 @@ static bool dit_ggml_load(DiTGGML *    m,
+         fprintf(stderr, "[Adapter] Merge time: %.1f ms\n", adapter_timer.ms());
+     }
+ 
+-    // Allocate backend buffer and copy weights
+-    if (!wctx_alloc(&m->wctx, m->backend)) {
++    // Allocate backend buffer and copy weights (Q4_K matrices repacked for the CPU GEMM kernels)
++    if (!wctx_alloc_repack(&m->wctx, m->backend)) {
+         gf_close(&gf);
+         return false;
+     }
+diff --git a/src/pipeline-lm.cpp b/src/pipeline-lm.cpp
+index f91bedf..fabd45e 100644
+--- a/src/pipeline-lm.cpp
++++ b/src/pipeline-lm.cpp
+@@ -266,7 +266,7 @@ static std::vector<std::string> generate_phase1_batch(Qwen3LM *
+             seqs[i].last_token = tok;
+         }
+ 
+-        if ((step + 1) % 100 == 0) {
++        if ((step + 1) % 20 == 0) {
+             double elapsed = t_decode.ms() / 1000.0;
+             fprintf(stderr, "[LM-Phase1] Step %d, %d active, %.1f tok/s\n", step + 1, n_active,
+                     (double) (step + 1) * N / elapsed);
+@@ -544,7 +544,7 @@ static std::vector<std::string> run_phase2_batch(Qwen3LM *
+         }
+         n_active = next_active_count;
+ 
+-        if ((step + 1) % 50 == 0) {
++        if ((step + 1) % 10 == 0) {
+             double elapsed = t_decode.ms() / 1000.0;
+             fprintf(stderr, "[LM-Phase2] Step %d, %d active, %d total codes, %.1f tok/s\n", step + 1, n_active,
+                     total_codes, (double) (step + 1) * N / elapsed);
+diff --git a/src/vae.h b/src/vae.h
+index 6130367..473af98 100644
+--- a/src/vae.h
++++ b/src/vae.h
+@@ -519,6 +519,7 @@ static int vae_ggml_decode_tiled(VAEGGML *     m,
+ 
+         // Compute tile (graph cached, extract+transpose fused)
+         int tile_T = vae_ggml_compute(m, latent, win_len, win_start);
++        fprintf(stderr, "[VAE] Tile %d/%d\n", i + 1, num_steps);
+         if (tile_T < 0) {
+             fprintf(stderr, "[VAE] FATAL: tile %d decode failed\n", i);
+             return -1;
+diff --git a/src/weight-ctx.h b/src/weight-ctx.h
+index e43f573..c2cb59b 100644
+--- a/src/weight-ctx.h
++++ b/src/weight-ctx.h
+@@ -10,9 +10,15 @@
+ //   ggml_tensor * w = <loader>_load_tensor(&wctx, source, "name");
+ //   wctx_alloc(&wctx, backend);
+ 
++#include "ggml-alloc.h"
+ #include "ggml-backend.h"
++#include "ggml-cpu.h"
+ #include "ggml.h"
+ 
++#include <algorithm>
++#include <cstdlib>
++#include <cstring>
++
+ #include <cstddef>
+ #include <cstdio>
+ #include <memory>
+@@ -35,6 +41,11 @@ struct WeightCtx {
+     // unique_ptr keeps the data address stable even when the outer vector grows,
+     // so src pointers stored in pending stay valid across staging.push_back().
+     std::vector<std::unique_ptr<float[]>> staging;
++
++    // Second buffer holding weights repacked for the CPU GEMM kernels (wctx_alloc_repack), or NULL.
++    ggml_backend_buffer_t repack_buffer = NULL;
++    // Weights the graph reads through views: their bytes must keep the plain layout.
++    std::vector<struct ggml_tensor *> no_repack;
+ };
+ 
+ static void wctx_init(WeightCtx * wctx, int n_tensors) {
+@@ -71,10 +82,102 @@ static bool wctx_alloc(WeightCtx * wctx, ggml_backend_t backend) {
+     return true;
+ }
+ 
++// CPU only: Q4_K matrices go into ggml's CPU_REPACK buffer, which reorders them once at load into interleaved
++// blocks (8 rows x 4 or 8 bytes) so the matrix multiply runs the GEMM kernels (dotprod on ARMv8.2, AVX2 on x86)
++// instead of one dot product per row. Same numbers, computed in a cache-friendly order.
++// Everything else (and every weight when the CPU has no such kernel) is allocated as usual. ACE_REPACK=0 disables.
++static bool wctx_alloc_repack(WeightCtx * wctx, ggml_backend_t backend) {
++#if defined(__ARM_FEATURE_DOTPROD) || defined(__AVX2__)
++    const char * env = getenv("ACE_REPACK");
++    ggml_backend_dev_t dev = ggml_backend_get_device(backend);
++    ggml_backend_buffer_type_t repack_buft = NULL;
++    if ((!env || strcmp(env, "0") != 0) && dev && ggml_backend_dev_type(dev) == GGML_BACKEND_DEVICE_TYPE_CPU) {
++        ggml_backend_reg_t reg = ggml_backend_dev_backend_reg(dev);
++        auto get_extra = (ggml_backend_dev_get_extra_bufts_t) ggml_backend_reg_get_proc_address(
++            reg, "ggml_backend_dev_get_extra_bufts");
++        if (get_extra) {
++            for (ggml_backend_buffer_type_t * b = get_extra(dev); b && *b; b++) {
++                if (strcmp(ggml_backend_buft_name(*b), "CPU_REPACK") == 0) {
++                    repack_buft = *b;
++                }
++            }
++        }
++    }
++    if (!repack_buft) {
++        return wctx_alloc(wctx, backend);
++    }
++    auto eligible = [&](struct ggml_tensor * t) {
++        return t->type == GGML_TYPE_Q4_K && ggml_n_dims(t) == 2 && t->ne[1] % 8 == 0 && t->ne[0] % 256 == 0 &&
++               std::find(wctx->no_repack.begin(), wctx->no_repack.end(), t) == wctx->no_repack.end();
++    };
++    ggml_backend_buffer_type_t plain_buft = ggml_backend_get_default_buffer_type(backend);
++    size_t plain_size = 0, repack_size = 0, n_repack = 0;
++    const size_t pa = ggml_backend_buft_get_alignment(plain_buft), ra = ggml_backend_buft_get_alignment(repack_buft);
++    for (ggml_tensor * t = ggml_get_first_tensor(wctx->ctx); t; t = ggml_get_next_tensor(wctx->ctx, t)) {
++        if (eligible(t)) {
++            repack_size += GGML_PAD(ggml_backend_buft_get_alloc_size(repack_buft, t), ra);
++            n_repack++;
++        } else {
++            plain_size += GGML_PAD(ggml_backend_buft_get_alloc_size(plain_buft, t), pa);
++        }
++    }
++    if (n_repack == 0) {
++        return wctx_alloc(wctx, backend);
++    }
++    wctx->buffer        = ggml_backend_buft_alloc_buffer(plain_buft, plain_size + pa);
++    wctx->repack_buffer = ggml_backend_buft_alloc_buffer(repack_buft, repack_size + ra);
++    if (!wctx->buffer || !wctx->repack_buffer) {
++        fprintf(stderr, "[WeightCtx] FATAL: failed to allocate backend buffers\n");
++        return false;
++    }
++    ggml_backend_buffer_set_usage(wctx->buffer, GGML_BACKEND_BUFFER_USAGE_WEIGHTS);
++    ggml_backend_buffer_set_usage(wctx->repack_buffer, GGML_BACKEND_BUFFER_USAGE_WEIGHTS);
++    struct ggml_tallocr plain = ggml_tallocr_new(wctx->buffer);
++    struct ggml_tallocr rep   = ggml_tallocr_new(wctx->repack_buffer);
++    for (ggml_tensor * t = ggml_get_first_tensor(wctx->ctx); t; t = ggml_get_next_tensor(wctx->ctx, t)) {
++        ggml_tallocr_alloc(eligible(t) ? &rep : &plain, t);
++    }
++    // a repacked tensor is converted in one call with all its bytes: gather fused pieces first
++    size_t total = 0;
++    std::vector<uint8_t> whole;
++    for (ggml_tensor * t = ggml_get_first_tensor(wctx->ctx); t; t = ggml_get_next_tensor(wctx->ctx, t)) {
++        bool rp = eligible(t);
++        if (rp) {
++            whole.assign(ggml_nbytes(t), 0);
++        }
++        for (auto & pc : wctx->pending) {
++            if (pc.tensor != t) {
++                continue;
++            }
++            if (rp) {
++                memcpy(whole.data() + pc.offset, pc.src, pc.nbytes);
++            } else {
++                ggml_backend_tensor_set(pc.tensor, pc.src, pc.offset, pc.nbytes);
++            }
++            total += pc.nbytes;
++        }
++        if (rp) {
++            ggml_backend_tensor_set(t, whole.data(), 0, whole.size());
++        }
++    }
++    fprintf(stderr, "[WeightCtx] Loaded %zu tensors, %.1f MB into backend (%zu repacked for the CPU GEMM kernels)\n",
++            wctx->pending.size(), (float) total / (1024 * 1024), n_repack);
++    wctx->pending.clear();
++    wctx->staging.clear();
++    return true;
++#else
++    return wctx_alloc(wctx, backend);
++#endif
++}
++
+ static void wctx_free(WeightCtx * wctx) {
+     if (wctx->buffer) {
+         ggml_backend_buffer_free(wctx->buffer);
+     }
++    if (wctx->repack_buffer) {
++        ggml_backend_buffer_free(wctx->repack_buffer);
++        wctx->repack_buffer = NULL;
++    }
+     if (wctx->ctx) {
+         ggml_free(wctx->ctx);
+     }

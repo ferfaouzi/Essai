@@ -91,6 +91,14 @@ fun stageLabel(stage: String): String = stringResource(
         "ace_planning" -> R.string.stage_ace_planning
         "ace_singing" -> R.string.stage_ace_singing
         "ace_mixing" -> R.string.stage_ace_mixing
+        "ace_prep" -> R.string.stage_ace_prep
+        "ace_music" -> R.string.stage_ace_music
+        "ace_voice" -> R.string.stage_ace_voice
+        "ace_instruments" -> R.string.stage_ace_instruments
+        "ace_render" -> R.string.stage_ace_render
+        "ace_master" -> R.string.stage_ace_master
+        "ace_export" -> R.string.stage_ace_export
+        "waiting" -> R.string.stage_waiting
         "downloading" -> R.string.stage_downloading
         "merging" -> R.string.stage_merging
         "processing" -> R.string.stage_processing

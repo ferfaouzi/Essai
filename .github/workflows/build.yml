@@ -300,6 +300,17 @@ jobs:
           script: bash ../tools/ci/offline-e2e.sh ../offline-e2e-${{ matrix.api }}.txt
         env:
           ACE_TEST: ${{ matrix.api == 33 && '1' || '' }}
+      - name: Every song from the emulator decodes completely (playable MP3)
+        if: always() && matrix.api == 33
+        run: |
+          ls ace-emulator-*.mp3 2>/dev/null || exit 0
+          sudo apt-get install -yq ffmpeg > /dev/null 2>&1 || true
+          for f in ace-emulator-*.mp3; do
+            d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f")
+            err=$(ffmpeg -v error -i "$f" -f null - 2>&1)
+            echo "$f duration=${d}s errors=${err:-none}"
+            [ -z "$err" ] || exit 1
+          done
       - name: Publish the songs sung on the emulator (for listening)
         if: always() && matrix.api == 33
         env: { GH_TOKEN: "${{ github.token }}" }

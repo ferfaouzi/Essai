@@ -20,6 +20,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -74,6 +75,15 @@ private fun JobCard(t: TrackedJob, onCancel: (String) -> Unit, onDismiss: (Strin
                 }
             }
         }
+        if (job.isActive && job.startedAt != null) {
+            // ticks every second while the card is shown: elapsed time and, when known, time left
+            val now by produceState(System.currentTimeMillis(), job.id) {
+                while (true) { value = System.currentTimeMillis(); kotlinx.coroutines.delay(1000) }
+            }
+            val elapsed = stringResource(R.string.job_elapsed, clock(((now - job.startedAt) / 1000).coerceAtLeast(0)))
+            val left = job.etaSeconds?.takeIf { it > 0 }?.let { stringResource(R.string.job_remaining, roughDuration(it)) }
+            Text(listOfNotNull(elapsed, left).joinToString("  •  "), style = MaterialTheme.typography.bodySmall, color = TextDim)
+        }
         if (job.isActive) {
             AnimatedWaves(active = true, bars = 40, height = 28.dp)
             LinearProgressIndicator(
@@ -99,3 +109,16 @@ private fun JobCard(t: TrackedJob, onCancel: (String) -> Unit, onDismiss: (Strin
 
 /** Progress indicators crash on NaN (their accessibility semantics reject it): clamp and map NaN to 0. */
 fun safeFraction(v: Float): Float = if (v.isNaN()) 0f else v.coerceIn(0f, 1f)
+
+/** 75 -> "1:15", 3725 -> "1:02:05". */
+fun clock(seconds: Long): String {
+    val h = seconds / 3600; val m = (seconds % 3600) / 60; val s = seconds % 60
+    return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%d:%02d".format(m, s)
+}
+
+/** Time left, rounded so it does not flicker: "40 s", "3 min", "1 h 05". */
+fun roughDuration(seconds: Int): String = when {
+    seconds < 60 -> "${((seconds + 9) / 10) * 10} s"
+    seconds < 3600 -> "${(seconds + 30) / 60} min"
+    else -> "%d h %02d".format(seconds / 3600, (seconds % 3600) / 60)
+}

@@ -292,4 +292,14 @@
     <string name="write_lyrics">Écrire les paroles</string>
     <string name="writing_in_progress">Le parolier IA travaille (environ 30 à 90 s)…</string>
     <string name="yes">oui</string>
+    <string name="stage_ace_prep">Étape 1/6 · Préparation…</string>
+    <string name="stage_ace_music">Étape 2/6 · Génération musicale…</string>
+    <string name="stage_ace_voice">Étape 3/6 · Voix et instruments…</string>
+    <string name="stage_ace_instruments">Étape 3/6 · Instruments…</string>
+    <string name="stage_ace_render">Étape 4/6 · Rendu audio…</string>
+    <string name="stage_ace_master">Étape 5/6 · Mixage et mastering…</string>
+    <string name="stage_ace_export">Étape 6/6 · Exportation MP3…</string>
+    <string name="stage_waiting">En attente de la chanson en cours…</string>
+    <string name="job_elapsed">%1$s écoulé</string>
+    <string name="job_remaining">reste environ %1$s</string>
 </resources>

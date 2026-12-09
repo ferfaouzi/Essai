@@ -110,29 +110,61 @@ class LocalEngine(private val context: Context, baseHttp: OkHttpClient) {
         if (j == null || j.status == "cancelled") throw CancellationException("cancelled")
     }
 
-    private fun progress(id: String, p: Double, stage: String? = null) =
-        update(id) { it.copy(progress = p, stage = stage ?: it.stage) }
+    /** Never moves the bar backwards: each stage only adds work done. */
+    private fun progress(id: String, p: Double, stage: String? = null, eta: Int? = null) =
+        update(id) { it.copy(progress = maxOf(it.progress, p), stage = stage ?: it.stage, etaSeconds = eta) }
+
+    /** Jobs being executed in this process: a second start of the same job (Android restarting the work) waits. */
+    private val running = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+
+    /**
+     * One heavy render at a time: two songs sung together would each need ~3 GB and both would crawl
+     * (or Android would close the app). The second song waits with the "waiting" stage and starts right after.
+     */
+    private val heavy = kotlinx.coroutines.sync.Mutex()
 
     /** Runs one job to the end. Never throws except for cancellation; failures are written to the job. */
     suspend fun run(jobId: String) {
         val job = store.job(jobId) ?: return
         if (job.status != "queued" && job.status != "running") return
+        if (!running.add(jobId)) return
         try {
-            update(jobId) { it.copy(status = "running", stage = "starting", progress = 0.02) }
+            val resumed = job.status == "running"
+            update(jobId) {
+                it.copy(status = "running", stage = if (resumed) it.stage else "starting", progress = maxOf(it.progress, 0.01),
+                    startedAt = it.startedAt ?: System.currentTimeMillis())
+            }
             val songId = withContext(Dispatchers.IO) { execute(jobId, job.kind, job.request) }
-            update(jobId) { it.copy(status = "succeeded", stage = "done", progress = 1.0, songId = songId) }
+            update(jobId) { it.copy(status = "succeeded", stage = "done", progress = 1.0, songId = songId, etaSeconds = 0) }
+            aceWork(jobId).deleteRecursively()
         } catch (e: CancellationException) {
-            if (store.job(jobId)?.status == "cancelled") return
+            if (store.job(jobId)?.status == "cancelled") { aceWork(jobId).deleteRecursively(); return }
+            // Android stopped the work: the job stays "running" and its saved steps are reused when it restarts
             throw e
         } catch (e: ApiException) {
             fail(jobId, e.code)
         } catch (e: Exception) {
             fail(jobId, "internal_error")
+        } finally {
+            running.remove(jobId)
         }
     }
 
+    /** Saved steps of an ACE-Step song (its plan), kept until the song is stored so an interrupted song resumes. */
+    private fun aceWork(jobId: String) = File(context.filesDir, "ace-work/$jobId")
+
+    /** Jobs left running when the app was closed: queue them again (WorkManager keeps an already queued one). */
+    fun resumeInterrupted() {
+        val active = store.jobs().filter { it.status == "queued" || it.status == "running" }
+        active.forEach { LocalGenerationWorker.enqueue(context, it.id) }
+        // saved steps of songs that no longer exist
+        val ids = active.map { it.id }.toSet()
+        File(context.filesDir, "ace-work").listFiles()?.filter { it.name !in ids }?.forEach { it.deleteRecursively() }
+    }
+
     fun fail(jobId: String, code: String) {
-        store.updateJob(jobId) { it.copy(status = "failed", stage = "failed", error = code) }
+        store.updateJob(jobId) { it.copy(status = "failed", stage = "failed", error = code, etaSeconds = null) }
+        aceWork(jobId).deleteRecursively()
     }
 
     private suspend fun execute(jobId: String, kind: String, req: JsonObject): String {
@@ -157,8 +189,19 @@ class LocalEngine(private val context: Context, baseHttp: OkHttpClient) {
     }
 
     /** ACE-Step on the phone: the model sings the lyrics over its own arrangement (real progress, cancellable). */
-    private fun renderAce(jobId: String, mj: MusicJob, dest: File, s: MusicSettingsDto, language: String) {
-        progress(jobId, 0.14, "ace_planning")
+    private suspend fun renderAce(jobId: String, mj: MusicJob, dest: File, s: MusicSettingsDto, language: String) {
+        val alive = kotlin.coroutines.coroutineContext[kotlinx.coroutines.Job]
+        if (heavy.isLocked) progress(jobId, 0.0, "waiting")
+        heavy.lock()
+        try {
+            renderAceLocked(jobId, mj, dest, s, language) { alive?.isActive == false }
+        } finally {
+            heavy.unlock()
+        }
+    }
+
+    private fun renderAceLocked(jobId: String, mj: MusicJob, dest: File, s: MusicSettingsDto, language: String, stopped: () -> Boolean) {
+        progress(jobId, 0.05, "ace_prep")
         // the lyrics AI and the singing engine do not fit in memory together on an 8 GB phone
         try { Flavor.localLlm(context)?.release() } catch (_: Exception) {}
         val lyrics = mj.plan.filter { it.lines.isNotEmpty() }.joinToString("\n\n") { "[${it.name}]\n" + it.lines.joinToString("\n") }
@@ -170,16 +213,19 @@ class LocalEngine(private val context: Context, baseHttp: OkHttpClient) {
         }
         val caption = listOf(mj.styleLine, style?.descriptor ?: "").filter { it.isNotBlank() }.joinToString(". ")
         val instrumental = mj.instrumental || lyrics.isBlank()
-        var last = 0.0
+        var lastP = 0.0
+        var lastStage = ""
         try {
             ace.generate(
                 AceStep.Request(caption, lyrics, instrumental, lang, (mj.durationMs / 1000).coerceIn(10, 600), bpm,
-                    (mj.seed ?: 1).coerceAtLeast(0)), dest,
-                { f, stage ->
-                    val p = 0.14 + 0.76 * f
-                    if (p - last >= 0.01 || stage != store.job(jobId)?.stage) { last = p; progress(jobId, p, stage) }
+                    (mj.seed ?: 1).coerceAtLeast(0)), aceWork(jobId), dest,
+                { pr ->
+                    // instrumental songs have no voice: the voice stage only makes the instruments
+                    val stage = if (instrumental && pr.stage == "ace_voice") "ace_instruments" else pr.stage
+                    progress(jobId, pr.fraction, stage, pr.etaSeconds)
+                    lastP = pr.fraction; lastStage = stage
                 },
-                { store.job(jobId)?.status == "cancelled" })
+                { stopped() || store.job(jobId)?.status == "cancelled" })
             jobProviders[jobId] = AceStep.PROVIDER
         } catch (e: com.aimusicmaster.app.synth.RenderCancelled) {
             dest.delete()
@@ -187,7 +233,7 @@ class LocalEngine(private val context: Context, baseHttp: OkHttpClient) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            android.util.Log.e("LocalEngine", "ACE-Step failed", e)
+            android.util.Log.e("LocalEngine", "ACE-Step failed at $lastStage ${(lastP * 100).toInt()}%", e)
             dest.delete()
             throw ApiException("ace_failed")
         }
@@ -373,7 +419,7 @@ class LocalEngine(private val context: Context, baseHttp: OkHttpClient) {
         jobId: String, id: String, audio: File, title: String, lyrics: String, style: String, prompt: String,
         language: String, instrumental: Boolean, settings: JsonObject, parentId: String?,
     ): String {
-        progress(jobId, 0.92, "processing")
+        if (jobProviders[jobId] == AceStep.PROVIDER) progress(jobId, 0.99, "ace_export") else progress(jobId, 0.92, "processing")
         val (info, wf) = try {
             AudioTools.info(audio) to AudioTools.waveform(audio)
         } catch (e: Exception) {
