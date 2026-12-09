@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -61,6 +62,7 @@ import com.aimusicmaster.app.ui.components.CoverImage
 import com.aimusicmaster.app.ui.components.safeFraction
 import com.aimusicmaster.app.ui.library.LibraryScreen
 import com.aimusicmaster.app.ui.library.SongScreen
+import com.aimusicmaster.app.ui.remix.RemixScreen
 import com.aimusicmaster.app.ui.rhythm.RhythmScreen
 import com.aimusicmaster.app.ui.settings.SettingsScreen
 import com.aimusicmaster.app.ui.studio.StudioScreen
@@ -77,6 +79,7 @@ object Routes {
     const val AUTH = "auth"
     const val STUDIO = "studio"
     const val RHYTHM = "rhythm"
+    const val REMIX = "remix"
     const val ASSISTANT = "assistant"
     const val LIBRARY = "library"
     const val SETTINGS = "settings"
@@ -89,6 +92,7 @@ private data class Tab(val route: String, val label: Int, val icon: ImageVector)
 private val tabs = listOf(
     Tab(Routes.STUDIO, R.string.tab_studio, Icons.Filled.MusicNote),
     Tab(Routes.RHYTHM, R.string.tab_rhythm, Icons.Filled.GraphicEq),
+    Tab(Routes.REMIX, R.string.tab_remix, Icons.Filled.Tune),
     Tab(Routes.ASSISTANT, R.string.tab_assistant, Icons.Filled.AutoAwesome),
     Tab(Routes.LIBRARY, R.string.tab_library, Icons.Filled.LibraryMusic),
     Tab(Routes.SETTINGS, R.string.tab_settings, Icons.Filled.Settings),
@@ -157,6 +161,9 @@ fun AppRoot(player: PlayerConnection, openSongRequest: String?, onOpenSongHandle
                 }
                 composable(Routes.RHYTHM) {
                     RhythmScreen(tracker, onOpenSong = { nav.navigate(Routes.song(it)) })
+                }
+                composable(Routes.REMIX) {
+                    RemixScreen()
                 }
                 composable(Routes.ASSISTANT) {
                     AssistantScreen(onGenerate = {

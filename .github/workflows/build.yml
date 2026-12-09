@@ -52,6 +52,15 @@ jobs:
             echo "$KEYSTORE_BASE64" | base64 -d > $RUNNER_TEMP/release.jks
             echo "RELEASE_STORE_FILE=$RUNNER_TEMP/release.jks" >> $GITHUB_ENV
           fi
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/remix-models
+          key: remix-models-1
+      - name: Remix studio models and MP3 encoder (checksums verified)
+        run: |
+          bash tools/ci/fetch-remix-models.sh "$RUNNER_TEMP/remix-models" arm64-v8a | tee -a remix-setup.txt
+          bash tools/ci/build-mp3codec.sh "$RUNNER_TEMP/mp3" arm64-v8a host | tee -a remix-setup.txt
+          grep -E '^REMIX_' remix-setup.txt >> $GITHUB_ENV || true
       - name: Build and test
         working-directory: android
         env:
@@ -63,6 +72,9 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon testOnlineDebugUnitTest lintOnlineDebug assembleOnlineDebug assembleOnlineRelease
+          # the remix studio's JVM tests must have run with the real models (not skipped)
+          grep -q 'testcase name="importSeparateChangeInstrumentsAndExport"' app/build/test-results/testOnlineDebugUnitTest/TEST-com.aimusicmaster.app.remix.RemixStudioTest.xml
+          ! grep -q '<skipped' app/build/test-results/testOnlineDebugUnitTest/TEST-com.aimusicmaster.app.remix.RemixStudioTest.xml
       - name: Collect APKs
         run: |
           mkdir -p out
@@ -175,6 +187,15 @@ jobs:
         run: bash tools/ci/fetch-model.sh "$RUNNER_TEMP/model" arm64-v8a
       - name: Build the ACE-Step singing engine (arm64-v8a)
         run: bash tools/ci/build-acestep.sh "$RUNNER_TEMP/acestep" arm64-v8a
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/remix-models
+          key: remix-models-1
+      - name: Remix studio models and MP3 encoder (checksums verified)
+        run: |
+          bash tools/ci/fetch-remix-models.sh "$RUNNER_TEMP/remix-models" arm64-v8a | tee -a remix-setup.txt
+          bash tools/ci/build-mp3codec.sh "$RUNNER_TEMP/mp3" arm64-v8a | tee -a remix-setup.txt
+          grep -E '^REMIX_' remix-setup.txt >> $GITHUB_ENV || true
       - name: Release keystore (optional, from repository secrets)
         env:
           KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
@@ -208,7 +229,7 @@ jobs:
           unzip -l "$APK" | grep -E "lib/arm64-v8a/(libaimm_model|libaimm_llm|libllama|libggml)" 
           unzip -l "$APK" | grep -q "lib/arm64-v8a/libaimm_model.so" || { echo "model missing from APK"; exit 1; }
           # INTERNET is used only for the one-time singing-engine download (src/offline/AndroidManifest.xml)
-          for lib in libace_lm.so libace_synth.so; do unzip -l "$APK" | grep -q "lib/arm64-v8a/$lib" || { echo "$lib missing from the APK"; exit 1; }; done
+          for lib in libace_lm.so libace_synth.so libaimm_demucs.so libaimm_notes.so libaimm_sounds.so libaimm_mp3.so; do unzip -l "$APK" | grep -q "lib/arm64-v8a/$lib" || { echo "$lib missing from the APK"; exit 1; }; done
           $BT/aapt2 dump permissions "$APK"
           $BT/apksigner verify --print-certs "$APK" | head -5
           mkdir -p out && cp "$APK" out/AIMusicMaster-Offline-release.apk
@@ -227,6 +248,66 @@ jobs:
           tag_name: build-${{ github.run_number }}
           prerelease: true
           files: out/AIMusicMaster-Offline-release.apk
+
+  e2e-remix:
+    name: Emulator, remix studio (Android 13)
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/remix-models
+          key: remix-models-1
+      - name: Remix studio models and MP3 encoder (checksums verified)
+        run: |
+          bash tools/ci/fetch-remix-models.sh "$RUNNER_TEMP/remix-models" x86_64 | tee -a remix-setup.txt
+          bash tools/ci/build-mp3codec.sh "$RUNNER_TEMP/mp3" x86_64 | tee -a remix-setup.txt
+          grep -E '^REMIX_' remix-setup.txt >> $GITHUB_ENV || true
+      - name: Build the online debug APK and its tests (x86_64)
+        working-directory: android
+        env:
+          DEBUG_ABI: x86_64
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleOnlineDebug assembleOnlineDebugAndroidTest
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Import, separate, change instruments, export on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          ram-size: 4096M
+          disk-size: 6G
+          cores: 4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none -no-snapshot
+          working-directory: android
+          script: bash ../tools/ci/remix-e2e.sh ../remix-device
+      - name: Publish the remix made on the emulator (for listening)
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          ls remix-device/*.mp3 2>/dev/null || exit 0
+          gh release view remix-samples > /dev/null 2>&1 || gh release create remix-samples --prerelease --title "Remix studio samples" \
+            --notes "Before / after files made by the remix studio on the Android emulator (tools/ci/remix-e2e.sh)."
+          gh release upload remix-samples remix-device/*.mp3 remix-device/*.wav remix-device/remix-device-report.txt --clobber
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        if: always()
+        with:
+          name: remix-device
+          path: remix-device/
 
   e2e-offline:
     name: Emulator, offline edition (Android ${{ matrix.android }})

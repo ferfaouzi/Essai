@@ -15,3 +15,6 @@
 -dontwarn org.conscrypt.**
 -dontwarn org.bouncycastle.**
 -dontwarn org.openjsse.**
+# ONNX Runtime (remix studio): the native library calls back into these classes by name
+-keep class ai.onnxruntime.** { *; }
+-dontwarn ai.onnxruntime.**
