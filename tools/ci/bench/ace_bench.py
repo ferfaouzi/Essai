@@ -19,8 +19,7 @@ CAPTION = {
 def run(cmd, env, cwd, log):
     """Runs cmd, stamps every output line with seconds since start, returns (wall, peak_rss_mb, lines)."""
     t0 = time.monotonic()
-    rss_file = Path(cwd) / ".rss"
-    p = subprocess.Popen(["/usr/bin/time", "-f", "%M", "-o", str(rss_file)] + cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+    p = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                          errors="replace")
     lines = []
     with open(log, "a") as f:
@@ -29,9 +28,10 @@ def run(cmd, env, cwd, log):
             t = time.monotonic() - t0
             lines.append((t, line.rstrip("\n")))
             f.write(f"{t:8.2f} {line}")
-    rc = p.wait()
+    _, status, usage = os.wait4(p.pid, 0)  # this child's own peak memory
+    rc = os.waitstatus_to_exitcode(status)
     wall = time.monotonic() - t0
-    rss = int(rss_file.read_text().split()[-1]) / 1024
+    rss = usage.ru_maxrss / 1024
     if rc != 0:
         raise SystemExit(f"{cmd[0]} exit {rc}, see {log}")
     return wall, rss, lines
