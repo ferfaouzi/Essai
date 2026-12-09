@@ -6,11 +6,9 @@ name: Remix studio models
 #   GeneralUser-GS.sf2 instrument sounds (GeneralUser GS v2.0.3, free licence)
 #   ref-htdemucs_6s/  reference stems of tools/remix/testdata/song20s.mp3 for the app's JVM tests
 # Then times one separation segment on an ARM runner with the phone's instruction set.
+# Run by hand only: the app pins the published files by SHA-256 (tools/ci/fetch-remix-models.sh).
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-o7g3yr]
-    paths: [tools/remix/convert_models.py, tools/remix/bench_ort.py, .github/workflows/remix-models.yml]
 
 permissions:
   contents: write
