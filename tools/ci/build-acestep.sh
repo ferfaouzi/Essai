@@ -24,6 +24,7 @@ git checkout -q -- . && git -C ggml checkout -q -- .
 #    patch buffer, no conversion pass, no permute pass)
 #  - progress lines for the audio decoder tiles and the MP3 encoder, read by the app
 #  - llamafile tinyBLAS GEMM kernels (off by default in standalone ggml, on in llama.cpp)
+#  - DiT Q4_K weights repacked at load for the CPU GEMM kernels (ARM dotprod / x86 AVX2)
 opt_flags=""
 if [ "${ACE_OPT:-1}" = 1 ]; then
   git apply "$root/tools/ci/acestep-patches/acestep.patch"
