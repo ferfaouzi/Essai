@@ -7,7 +7,7 @@ ACE_COMMIT=973517be024ff8b6bbd50e0adc9e308ab2ed71b3
 work=$1; shift
 root=$(cd "$(dirname "$0")/../.." && pwd)
 NDK=${ANDROID_NDK_LATEST_HOME:-${ANDROID_NDK_HOME:-}}
-[ -n "$NDK" ] || { echo "no NDK"; exit 1; }
+[ -n "$NDK" ] || [ "$*" = host ] || { echo "no NDK"; exit 1; }
 mkdir -p "$work"; cd "$work"
 if [ ! -d acecpp/.git ]; then
   git clone --filter=blob:none https://github.com/ServeurpersoCom/acestep.cpp acecpp
@@ -31,6 +31,15 @@ else:
     raise SystemExit("backend.h changed: thread patch not applied")
 PY
 for abi in "$@"; do
+  if [ "$abi" = host ]; then
+    # Linux build on the CI machine, for timing the engine (ACE_HOST_FLAGS: e.g. the phone's instruction set)
+    flags="${ACE_HOST_FLAGS:-}"
+    cmake -B b-host -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_OPENMP=OFF -DGGML_NATIVE=OFF \
+      -DCMAKE_C_FLAGS="$flags" -DCMAKE_CXX_FLAGS="$flags" > cmake-host.log
+    cmake --build b-host -j"$(nproc)" --target ace-lm ace-synth > build-host.log || { tail -50 build-host.log; exit 1; }
+    mkdir -p "$work/host-bin" && cp b-host/ace-lm b-host/ace-synth "$work/host-bin/"
+    continue
+  fi
   flags=""; [ "$abi" = arm64-v8a ] && flags="-march=armv8.2-a+dotprod+fp16"
   cmake -B "b-$abi" -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" -DANDROID_ABI="$abi" \
     -DANDROID_PLATFORM=android-29 -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_OPENMP=OFF \
