@@ -292,4 +292,14 @@
     <string name="write_lyrics">اكتب الكلمات</string>
     <string name="writing_in_progress">الكاتب الذكي يخدم (تقريباً 30 لـ 90 ثانية)…</string>
     <string name="yes">نعم</string>
+    <string name="stage_ace_prep">المرحلة 1/6 · التحضير…</string>
+    <string name="stage_ace_music">المرحلة 2/6 · توليد الموسيقى…</string>
+    <string name="stage_ace_voice">المرحلة 3/6 · الصوت والآلات…</string>
+    <string name="stage_ace_instruments">المرحلة 3/6 · الآلات…</string>
+    <string name="stage_ace_render">المرحلة 4/6 · إخراج الصوت…</string>
+    <string name="stage_ace_master">المرحلة 5/6 · المكساج والماسترينغ…</string>
+    <string name="stage_ace_export">المرحلة 6/6 · تصدير MP3…</string>
+    <string name="stage_waiting">في انتظار الأغنية الجارية…</string>
+    <string name="job_elapsed">مرّ %1$s</string>
+    <string name="job_remaining">يبقى حوالي %1$s</string>
 </resources>

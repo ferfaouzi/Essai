@@ -81,7 +81,7 @@ class LocalMusicApi(private val context: Context, private val engine: LocalEngin
     override suspend fun assistant(body: LyricsIn) = draft(body.copy(action = "assistant"))
     override suspend fun drafts() = withContext(Dispatchers.IO) { store.drafts() }
 
-    private fun LocalJob.dto() = JobDto(id, kind, status, stage, progress, error, songId, createdAt, updatedAt)
+    private fun LocalJob.dto() = JobDto(id, kind, status, stage, progress, error, songId, createdAt, updatedAt, startedAt, etaSeconds)
 
     private fun checkSettings(g: GenerateIn) {
         val s = g.settings

@@ -46,6 +46,8 @@ class App : Application(), ImageLoaderFactory {
         network = NetworkMonitor(this)
         createChannels()
         appScope.launch { if (!session.isLocal) CrashReporter.uploadPending(this@App, repo) }
+        // songs interrupted by a reboot or a closed app pick up where they stopped
+        appScope.launch { if (session.isLocal) runCatching { local.resumeInterrupted() } }
     }
 
     private fun createChannels() {

@@ -18,10 +18,12 @@ jobs:
     env:
       ACE_HOST_FLAGS: -march=armv8.2-a+dotprod+fp16
       M: ${{ github.workspace }}/../ace-models
-      BENCH_OPT: "0"
+      BENCH_OPT: "1"
+      # the app's decoder settings (AceStep.kt: VAE_CHUNK / VAE_OVERLAP)
+      OPT_SYNTH_ARGS: --vae-chunk 256 --vae-overlap 8
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg time > /dev/null && lscpu | head -20 && free -g
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg clang > /dev/null && lscpu | head -20 && free -g
       - uses: actions/cache@v4
         with:
           path: ${{ github.workspace }}/../ace-models

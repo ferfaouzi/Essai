@@ -21,6 +21,10 @@ data class LocalJob(
     val request: JsonObject,
     val createdAt: String = Instant.now().toString(),
     val updatedAt: String = Instant.now().toString(),
+    /** When the work started (epoch ms), for the elapsed time shown on the card. */
+    val startedAt: Long? = null,
+    /** Seconds left, when the engine can estimate them. */
+    val etaSeconds: Int? = null,
 )
 
 @Serializable
@@ -92,18 +96,28 @@ class LocalStore(context: Context) {
         write(songsFile, songSer, list.filterNot { it.id == id })
     }
 
-    fun jobs(): List<LocalJob> = synchronized(lock) { read(jobsFile, jobSer) }
+    /**
+     * Jobs are read from disk once and kept in memory: a song updates its progress every second and checks for the
+     * cancel button twice a second, and parsing the whole jobs file each time took processor time from the engine.
+     * Every change is still written to disk at once (a stopped app resumes from it).
+     */
+    @Volatile private var jobsCache: List<LocalJob>? = null
+    private fun jobsLocked(): List<LocalJob> = jobsCache ?: read(jobsFile, jobSer).also { jobsCache = it }
+    private fun writeJobs(list: List<LocalJob>) { jobsCache = list; write(jobsFile, jobSer, list) }
+
+    fun jobs(): List<LocalJob> = synchronized(lock) { jobsLocked() }
     fun job(id: String): LocalJob? = jobs().firstOrNull { it.id == id }
     fun putJob(j: LocalJob) = synchronized(lock) {
-        write(jobsFile, jobSer, (listOf(j) + read(jobsFile, jobSer).filterNot { it.id == j.id }).take(200))
+        writeJobs((listOf(j) + jobsLocked().filterNot { it.id == j.id }).take(200))
     }
     /** Returns null when the job no longer exists; never overwrites a cancelled job unless [force]. */
     fun updateJob(id: String, force: Boolean = false, f: (LocalJob) -> LocalJob): LocalJob? = synchronized(lock) {
-        val list = read(jobsFile, jobSer)
+        val list = jobsLocked()
         val cur = list.firstOrNull { it.id == id } ?: return null
         if (cur.status == "cancelled" && !force) return cur
         val next = f(cur).copy(updatedAt = Instant.now().toString())
-        write(jobsFile, jobSer, list.map { if (it.id == id) next else it })
+        if (next == cur.copy(updatedAt = next.updatedAt)) return cur
+        writeJobs(list.map { if (it.id == id) next else it })
         next
     }
 
@@ -117,5 +131,5 @@ class LocalStore(context: Context) {
         return jobs().count { runCatching { Instant.parse(it.createdAt).isAfter(since) }.getOrDefault(false) }
     }
 
-    fun wipe() = synchronized(lock) { root.deleteRecursively(); root.mkdirs(); audioDir.mkdirs(); coverDir.mkdirs() }
+    fun wipe() = synchronized(lock) { jobsCache = null; root.deleteRecursively(); root.mkdirs(); audioDir.mkdirs(); coverDir.mkdirs() }
 }

@@ -1,0 +1,71 @@
+diff --git a/src/audio-io.h b/src/audio-io.h
+index 5f59b76..32f812d 100644
+--- a/src/audio-io.h
++++ b/src/audio-io.h
+@@ -1,4 +1,5 @@
+ #pragma once
++#include <atomic>
+ // audio-io.h: unified audio read/write for WAV and MP3.
+ // Reads any WAV (PCM16/float32, mono/stereo, any rate) or MP3.
+ // Writes WAV (16-bit PCM) or MP3 (via mp3enc).
+@@ -656,6 +657,8 @@ static std::string audio_encode_mp3(const float * audio,
+     auto t_start = std::chrono::steady_clock::now();
+ 
+     std::vector<std::string> results(n_threads);
++    std::atomic<int>         done_samples(0);
++    const int                total_secs = (enc_T + enc_sr - 1) / enc_sr;
+ 
+     // worker: encode one chunk with a private encoder instance.
+     // feeds 1-second sub-chunks for cancel responsiveness.
+@@ -713,6 +716,9 @@ static std::string audio_encode_mp3(const float * audio,
+                 break;
+             }
+             int len = (p + sub <= chunk_len) ? sub : (chunk_len - p);
++            if (tid == 0 && p > 0) {
++                fprintf(stderr, "[MP3] Progress %d/%d\n", done_samples.load() / enc_sr, total_secs);
++            }
+ 
+             float * buf = (float *) malloc((size_t) len * 2 * sizeof(float));
+             if (!buf) {
+@@ -726,6 +732,7 @@ static std::string audio_encode_mp3(const float * audio,
+             const uint8_t * mp3 = mp3enc_encode(e, buf, len, &sz);
+             results[tid].append((const char *) mp3, (size_t) sz);
+             free(buf);
++            done_samples += len;
+         }
+ 
+         int             flush_sz = 0;
+diff --git a/src/pipeline-lm.cpp b/src/pipeline-lm.cpp
+index f91bedf..fabd45e 100644
+--- a/src/pipeline-lm.cpp
++++ b/src/pipeline-lm.cpp
+@@ -266,7 +266,7 @@ static std::vector<std::string> generate_phase1_batch(Qwen3LM *
+             seqs[i].last_token = tok;
+         }
+ 
+-        if ((step + 1) % 100 == 0) {
++        if ((step + 1) % 20 == 0) {
+             double elapsed = t_decode.ms() / 1000.0;
+             fprintf(stderr, "[LM-Phase1] Step %d, %d active, %.1f tok/s\n", step + 1, n_active,
+                     (double) (step + 1) * N / elapsed);
+@@ -544,7 +544,7 @@ static std::vector<std::string> run_phase2_batch(Qwen3LM *
+         }
+         n_active = next_active_count;
+ 
+-        if ((step + 1) % 50 == 0) {
++        if ((step + 1) % 10 == 0) {
+             double elapsed = t_decode.ms() / 1000.0;
+             fprintf(stderr, "[LM-Phase2] Step %d, %d active, %d total codes, %.1f tok/s\n", step + 1, n_active,
+                     total_codes, (double) (step + 1) * N / elapsed);
+diff --git a/src/vae.h b/src/vae.h
+index 6130367..473af98 100644
+--- a/src/vae.h
++++ b/src/vae.h
+@@ -519,6 +519,7 @@ static int vae_ggml_decode_tiled(VAEGGML *     m,
+ 
+         // Compute tile (graph cached, extract+transpose fused)
+         int tile_T = vae_ggml_compute(m, latent, win_len, win_start);
++        fprintf(stderr, "[VAE] Tile %d/%d\n", i + 1, num_steps);
+         if (tile_T < 0) {
+             fprintf(stderr, "[VAE] FATAL: tile %d decode failed\n", i);
+             return -1;

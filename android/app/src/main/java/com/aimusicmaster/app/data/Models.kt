@@ -60,6 +60,10 @@ data class JobDto(
     val songId: String? = null,
     val createdAt: String = "",
     val updatedAt: String? = null,
+    /** Epoch ms when the work started (offline edition). */
+    val startedAt: Long? = null,
+    /** Seconds left when the engine can estimate them (offline edition). */
+    val etaSeconds: Int? = null,
 ) {
     val isActive: Boolean get() = status == "queued" || status == "running"
 }

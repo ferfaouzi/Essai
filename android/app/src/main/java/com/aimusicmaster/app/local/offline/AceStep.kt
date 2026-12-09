@@ -63,18 +63,34 @@ class AceStep(context: Context) {
         _state.value = state.value.copy(installed = false)
     }
 
+    /** Where a song stands: overall fraction (0..1), stage key, and seconds left when they can be estimated. */
+    data class Progress(val fraction: Double, val stage: String, val etaSeconds: Int?)
+
     /**
-     * Blocking: plans then renders one song into [out] (MP3). [progress] gets 0..1 and a stage name,
-     * [cancelled] is polled twice a second and stops the running program.
+     * Blocking: plans then renders one song into [out] (MP3).
+     *
+     * The work goes in [workDir], which survives an interruption: when the plan (melody codes) is already there the
+     * planning step is skipped, so a song stopped by Android or a reboot resumes at the singing step.
+     *
+     * Progress bands (fraction of the whole song), each moved by the engine's own counters:
+     *  prep 0-10 % (models load, song metadata), music 10-45 % (melody / rhythm codes, one per 0.2 s of audio),
+     *  voice 45-70 % (the 8 diffusion steps that make the voice and the instruments together),
+     *  render 70-85 % (audio decoder, tile by tile), master 85-95 % (loudness normalisation),
+     *  export 95-99 % (MP3 encoder, second by second). The caller reaches 100 % once the file is stored and read back.
      */
-    fun generate(req: Request, out: File, progress: (Double, String) -> Unit, cancelled: () -> Boolean) {
-        val work = File(app.cacheDir, "ace-" + System.nanoTime()).apply { mkdirs() }
-        try {
+    fun generate(req: Request, workDir: File, out: File, onProgress: (Progress) -> Unit, cancelled: () -> Boolean) {
+        workDir.mkdirs()
+        val secs = req.durationSeconds.coerceIn(10, 600)
+        val timings = Timings.load(app)
+        val clock = StageClock(timings, secs, onProgress)
+        val planned = File(workDir, "song0.json")
+        if (!validPlan(planned)) {
+            planned.delete()
             val json = buildJsonObject {
                 put("caption", req.caption.take(900))
                 put("lyrics", if (req.instrumental) "[Instrumental]" else req.lyrics)
                 req.bpm?.let { put("bpm", it.coerceIn(40, 220)) }
-                put("duration", req.durationSeconds.coerceIn(10, 600))
+                put("duration", secs)
                 put("vocal_language", if (req.instrumental) "unknown" else vocalLanguage(req.language))
                 put("seed", req.seed)
                 put("inference_steps", 8)
@@ -83,46 +99,182 @@ class AceStep(context: Context) {
                 put("output_format", "mp3")
                 put("mp3_bitrate", 192)
             }
-            val request = File(work, "song.json").apply { writeText(AppJson.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), json)) }
-            // 1) planning: ~5 codes per second of audio plus the model's short reasoning
-            val expectedTokens = req.durationSeconds * 5 + 300
-            progress(0.0, "ace_planning")
-            run(listOf(lm.absolutePath, "--models", dir.absolutePath, "--request", request.absolutePath), work, cancelled) { line ->
-                STEP.find(line)?.let { m ->
-                    if (line.startsWith("[LM")) progress((m.groupValues[1].toDouble() / expectedTokens).coerceAtMost(1.0) * 0.3, "ace_planning")
+            val request = File(workDir, "song.json")
+            request.writeText(AppJson.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), json))
+            val expectedCodes = secs * 5
+            clock.enter(Stage.PREP)
+            run(listOf(lm.absolutePath, "--models", dir.absolutePath, "--request", request.absolutePath), workDir, cancelled,
+                tick = clock::tick) { line ->
+                when {
+                    line.startsWith("[LM-Phase1] Prefill") -> clock.mark("lm_load")
+                    line.startsWith("[LM-Phase1] Step") -> STEP.find(line)?.let { clock.inside(Stage.PREP, 0.3 + 0.6 * (it.groupValues[1].toDouble() / 300).coerceAtMost(1.0)) }
+                    line.startsWith("[LM-Phase2] Prefill") -> clock.enter(Stage.MUSIC)
+                    line.startsWith("[LM-Phase2] Step") -> CODES.find(line)?.let { clock.inside(Stage.MUSIC, it.groupValues[1].toDouble() / expectedCodes) }
                 }
             }
-            val planned = File(work, "song0.json")
-            if (!planned.exists()) throw IllegalStateException("ace_lm_no_output")
-            // 2) singing + music (DiT, 8 steps), then the audio decoder (no step output: estimated from the DiT time)
-            progress(0.3, "ace_singing")
-            var ditStart = 0L
-            var ditTime = 0L
-            var decoding = false
-            run(listOf(synth.absolutePath, "--models", dir.absolutePath, "--request", planned.absolutePath), work, cancelled,
-                tick = {
-                    if (decoding && ditTime > 0) {
-                        val f = (System.currentTimeMillis() - ditStart - ditTime).toDouble() / (ditTime * 2.0)
-                        progress(0.65 + 0.3 * f.coerceIn(0.0, 0.98), "ace_mixing")
-                    }
-                }) { line ->
-                if (line.startsWith("[DiT] Step")) {
-                    if (ditStart == 0L) ditStart = System.currentTimeMillis()
-                    DIT_STEP.find(line)?.let { m ->
-                        progress(0.3 + 0.35 * m.groupValues[1].toDouble() / m.groupValues[2].toDouble(), "ace_singing")
-                    }
-                } else if (line.startsWith("[DiT-Generate] Total")) {
-                    ditTime = System.currentTimeMillis() - ditStart
-                    decoding = true
+            if (!validPlan(File(workDir, "song0.json"))) throw IllegalStateException("ace_lm_no_output")
+        }
+        // the plan is saved: from here an interrupted song restarts at the singing step
+        clock.enter(Stage.VOICE)
+        val mp3 = File(workDir, "song00.mp3")
+        mp3.delete()
+        run(listOf(synth.absolutePath, "--models", dir.absolutePath, "--request", planned.absolutePath,
+            "--vae-chunk", VAE_CHUNK.toString(), "--vae-overlap", VAE_OVERLAP.toString()), workDir, cancelled,
+            tick = clock::tick) { line ->
+            when {
+                line.startsWith("[DiT] Step") -> DIT_STEP.find(line)?.let { m ->
+                    if (m.groupValues[1] == "1") clock.mark("synth_load")
+                    clock.inside(Stage.VOICE, m.groupValues[1].toDouble() / m.groupValues[2].toDouble())
+                }
+                line.startsWith("[DiT-Generate] Total") -> clock.enter(Stage.RENDER)
+                line.startsWith("[VAE] Tile") -> DIT_STEP.find(line)?.let { m ->
+                    clock.inside(Stage.RENDER, m.groupValues[1].toDouble() / m.groupValues[2].toDouble())
+                }
+                line.startsWith("[VAE-Decode") -> clock.enter(Stage.MASTER)
+                line.startsWith("[MP3] Progress") -> DIT_STEP.find(line)?.let { m ->
+                    clock.enter(Stage.EXPORT)
+                    clock.inside(Stage.EXPORT, m.groupValues[1].toDouble() / m.groupValues[2].toDouble().coerceAtLeast(1.0))
                 }
             }
-            val mp3 = File(work, "song00.mp3")
-            if (!mp3.exists() || mp3.length() < 10_000) throw IllegalStateException("ace_synth_no_output")
-            out.parentFile?.mkdirs()
-            if (!mp3.renameTo(out)) mp3.copyTo(out, overwrite = true)
-            progress(1.0, "ace_mixing")
-        } finally {
-            work.deleteRecursively()
+        }
+        if (!mp3.exists() || mp3.length() < 10_000) throw IllegalStateException("ace_synth_no_output")
+        out.parentFile?.mkdirs()
+        if (!mp3.renameTo(out)) mp3.copyTo(out, overwrite = true)
+        clock.inside(Stage.EXPORT, 1.0)
+        clock.finish()?.let { it.save(app) }
+    }
+
+    private fun validPlan(f: File): Boolean = try {
+        f.length() > 50 && f.readText().contains("\"audio_codes\"")
+    } catch (_: Exception) {
+        false
+    }
+
+    enum class Stage(val key: String, val from: Double, val to: Double) {
+        PREP("ace_prep", 0.0, 0.10),
+        MUSIC("ace_music", 0.10, 0.45),
+        VOICE("ace_voice", 0.45, 0.70),
+        RENDER("ace_render", 0.70, 0.85),
+        MASTER("ace_master", 0.85, 0.95),
+        EXPORT("ace_export", 0.95, 0.99),
+    }
+
+    /**
+     * Seconds each stage took on this phone, per second of song where the work grows with the length.
+     * Starts from rough values for a mid-range phone and learns from every finished song (moving average), so the
+     * time-left estimate gets right after the first song.
+     */
+    @kotlinx.serialization.Serializable
+    data class Timings(
+        val prep: Double = 25.0,            // fixed: models load + song metadata
+        val musicPerSec: Double = 1.6,      // melody codes
+        val voicePerSec: Double = 6.0,      // diffusion, 8 steps, plus decoder load
+        val renderPerSec: Double = 6.0,     // audio decoder
+        val master: Double = 3.0,           // fixed
+        val exportPerSec: Double = 0.15,    // MP3
+        val learned: Int = 0,
+    ) {
+        fun estimate(stage: Stage, secs: Int): Double = when (stage) {
+            Stage.PREP -> prep
+            Stage.MUSIC -> musicPerSec * secs
+            Stage.VOICE -> voicePerSec * secs
+            Stage.RENDER -> renderPerSec * secs
+            Stage.MASTER -> master
+            Stage.EXPORT -> exportPerSec * secs
+        }
+
+        fun save(context: Context) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putString("timings", AppJson.encodeToString(Timings.serializer(), this)).apply()
+        }
+
+        companion object {
+            private const val PREFS = "ace_engine"
+            fun load(context: Context): Timings = try {
+                context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("timings", null)
+                    ?.let { AppJson.decodeFromString(Timings.serializer(), it) } ?: Timings()
+            } catch (_: Exception) {
+                Timings()
+            }
+        }
+    }
+
+    /**
+     * Turns the engine's counters into the overall percentage and a time-left estimate. The estimate uses this phone's
+     * learned stage times, scaled by how fast the stages already finished went compared with what was expected.
+     */
+    private class StageClock(private val t: Timings, private val secs: Int, private val emit: (Progress) -> Unit) {
+        private val start = System.currentTimeMillis()
+        private var stage = Stage.PREP
+        private var stageStart = start
+        private var frac = 0.0
+        private val took = mutableMapOf<Stage, Double>()
+        private val skipped = mutableSetOf<Stage>()
+        private var lastEmit = 0L
+
+        @Suppress("UNUSED_PARAMETER")
+        fun mark(what: String) = tick()
+
+        fun enter(s: Stage) {
+            if (s.ordinal < stage.ordinal || (s == stage && stageStart != start)) return
+            if (s == stage) { stageStart = System.currentTimeMillis(); return }
+            val now = System.currentTimeMillis()
+            took[stage] = (now - stageStart) / 1000.0
+            // stages jumped over (a resumed song skips the planning) are not timed
+            for (o in Stage.entries) if (o.ordinal > stage.ordinal && o.ordinal < s.ordinal) skipped += o
+            if (stage == Stage.PREP && took[stage]!! < 1.0) skipped += Stage.PREP
+            stage = s
+            stageStart = now
+            frac = 0.0
+            emitNow(true)
+        }
+
+        fun inside(s: Stage, f: Double) {
+            if (s != stage) enter(s)
+            if (s != stage) return
+            frac = maxOf(frac, f.coerceIn(0.0, 1.0))
+            emitNow(false)
+        }
+
+        fun tick() = emitNow(false)
+
+        private fun fraction() = stage.from + (stage.to - stage.from) * frac
+
+        private fun eta(): Int? {
+            val inStage = (System.currentTimeMillis() - stageStart) / 1000.0
+            // measured speed so far against this phone's usual stage times
+            val doneExpected = took.keys.filter { it !in skipped }.sumOf { t.estimate(it, secs) }
+            val doneActual = took.filterKeys { it !in skipped }.values.sum()
+            if (doneExpected <= 0 && t.learned == 0 && frac < 0.2) return null
+            val scale = if (doneExpected > 0) (doneActual / doneExpected).coerceIn(0.3, 4.0) else 1.0
+            val current = if (frac >= 0.1) inStage * (1 - frac) / frac
+                else maxOf(0.0, t.estimate(stage, secs) * scale - inStage)
+            val later = Stage.entries.filter { it.ordinal > stage.ordinal }.sumOf { t.estimate(it, secs) * scale }
+            return (current + later).toInt().coerceAtLeast(1)
+        }
+
+        private fun emitNow(force: Boolean) {
+            val now = System.currentTimeMillis()
+            if (!force && now - lastEmit < 1000) return
+            lastEmit = now
+            emit(Progress(fraction(), stage.key, eta()))
+        }
+
+        /** New learned timings once the song is done, or null when this run cannot teach anything (resumed run). */
+        fun finish(): Timings? {
+            took[stage] = (System.currentTimeMillis() - stageStart) / 1000.0
+            if (Stage.entries.any { it in skipped || it !in took }) return null
+            fun avg(old: Double, new: Double) = if (t.learned == 0) new else old * 0.5 + new * 0.5
+            val s = secs.toDouble()
+            return Timings(
+                prep = avg(t.prep, took[Stage.PREP]!!),
+                musicPerSec = avg(t.musicPerSec, took[Stage.MUSIC]!! / s),
+                voicePerSec = avg(t.voicePerSec, took[Stage.VOICE]!! / s),
+                renderPerSec = avg(t.renderPerSec, took[Stage.RENDER]!! / s),
+                master = avg(t.master, took[Stage.MASTER]!!),
+                exportPerSec = avg(t.exportPerSec, took[Stage.EXPORT]!! / s),
+                learned = t.learned + 1,
+            )
         }
     }
 
@@ -141,13 +293,17 @@ class AceStep(context: Context) {
                 }
             } catch (_: Exception) {}
         }.apply { isDaemon = true; start() }
-        while (!p.waitFor(500, TimeUnit.MILLISECONDS)) {
-            if (cancelled()) {
+        try {
+            while (!p.waitFor(500, TimeUnit.MILLISECONDS)) {
+                if (cancelled()) throw RenderCancelled()
+                tick()
+            }
+        } finally {
+            // stopped for any reason (cancel button, Android stopping the work, an error): never leave the engine running
+            if (p.isAlive) {
                 p.destroy()
                 if (!p.waitFor(3, TimeUnit.SECONDS)) p.destroyForcibly()
-                throw RenderCancelled()
             }
-            tick()
         }
         reader.join(3000)
         if (p.exitValue() != 0) {
@@ -286,7 +442,14 @@ class AceStep(context: Context) {
         val TOTAL = FILES.sumOf { it.size }
 
         private val STEP = Regex("Step (\\d+)")
-        private val DIT_STEP = Regex("Step (\\d+)/(\\d+)")
+        private val CODES = Regex("(\\d+) total codes")
+        private val DIT_STEP = Regex("(\\d+)/(\\d+)")
+
+        /** Audio decoder tiles: 256 latent frames (10 s) with 8 frames of context on each side. The decoder sees
+         *  less than 8 frames around a sample, so the result equals a single-piece decode (measured: max difference
+         *  6e-8), while the memory stays near 1 GB instead of 2.7 GB for 30 s and 3.6 GB for longer songs. */
+        const val VAE_CHUNK = 256
+        const val VAE_OVERLAP = 8
 
         fun vocalLanguage(lang: String) = when (lang) {
             "tn", "dz", "ma", "msa", "eg", "lb", "ar" -> "ar"
