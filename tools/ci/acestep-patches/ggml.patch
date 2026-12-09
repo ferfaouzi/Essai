@@ -1,5 +1,5 @@
 diff --git a/src/ggml-cpu/ops.cpp b/src/ggml-cpu/ops.cpp
-index b421536..2643ac1 100644
+index b421536..0c1313e 100644
 --- a/src/ggml-cpu/ops.cpp
 +++ b/src/ggml-cpu/ops.cpp
 @@ -1,3 +1,4 @@
@@ -7,7 +7,20 @@ index b421536..2643ac1 100644
  #include "ops.h"
  
  #include "ggml-cpu.h"
-@@ -7137,6 +7138,43 @@ static inline int64_t ggml_wrap_around(int64_t coord, int64_t size) {
+@@ -7,6 +8,12 @@
+ #include "ggml.h"
+ #include "unary-ops.h"
+ #include "vec.h"
++#if defined(__ARM_FEATURE_SVE) || defined(__ARM_FEATURE_MATMUL_INT8)
++#undef GGML_USE_LLAMAFILE
++#endif
++#ifdef GGML_USE_LLAMAFILE
++#include "llamafile/sgemm.h"
++#endif
+ 
+ #include <algorithm>
+ #include <cfloat>
+@@ -7137,6 +7144,43 @@ static inline int64_t ggml_wrap_around(int64_t coord, int64_t size) {
  // mul -> sin -> sqr -> mul -> add chain. x and dst share one of
  // {f32, f16, bf16}; a and inv_b are F32, compute is F32.
  
@@ -51,7 +64,7 @@ index b421536..2643ac1 100644
  template <typename elem_t>
  static void ggml_compute_forward_snake_fused_impl(
          const struct ggml_compute_params * params,
-@@ -7161,6 +7199,10 @@ static void ggml_compute_forward_snake_fused_impl(
+@@ -7161,6 +7205,10 @@ static void ggml_compute_forward_snake_fused_impl(
          const float bc = bd[c];
          const elem_t * xc = xd + c * T;
          elem_t       * yc = yd + c * T;
@@ -62,7 +75,7 @@ index b421536..2643ac1 100644
          for (int64_t t = 0; t < T; t++) {
              const float xi = type_conversion_table<elem_t>::to_f32(xc[t]);
              const float si = sinf(ac * xi);
-@@ -7302,6 +7344,74 @@ static void ggml_compute_forward_conv_2d_impl(const ggml_compute_params * params
+@@ -7302,6 +7350,73 @@ static void ggml_compute_forward_conv_2d_impl(const ggml_compute_params * params
  
      void * tmp = params->wdata;
  
@@ -109,25 +122,24 @@ index b421536..2643ac1 100644
 +
 +            ggml_barrier(params->threadpool);
 +
-+            // dst[oc][p] = sum_k kernel[oc][k] * patches[p][k]: src0 = patches (pn rows), src1 = kernel (OC rows)
-+            struct ggml_tensor a = {};
-+            a.type = GGML_TYPE_F16;
-+            a.ne[0] = knl_n; a.ne[1] = pn; a.ne[2] = 1; a.ne[3] = 1;
-+            a.nb[0] = sizeof(ggml_fp16_t); a.nb[1] = knl_n * sizeof(ggml_fp16_t); a.nb[2] = a.nb[1] * pn; a.nb[3] = a.nb[2];
-+            a.data = patches;
-+            struct ggml_tensor b = {};
-+            b.type = GGML_TYPE_F16;
-+            b.ne[0] = knl_n; b.ne[1] = c_out; b.ne[2] = 1; b.ne[3] = 1;
-+            b.nb[0] = sizeof(ggml_fp16_t); b.nb[1] = knl_n * sizeof(ggml_fp16_t); b.nb[2] = b.nb[1] * c_out; b.nb[3] = b.nb[2];
-+            b.data = knl_data;
-+            struct ggml_tensor c = {};
-+            c.type = GGML_TYPE_F32;
-+            c.ne[0] = pn; c.ne[1] = c_out; c.ne[2] = 1; c.ne[3] = 1;
-+            c.nb[0] = sizeof(float); c.nb[1] = dst_plane * sizeof(float); c.nb[2] = c.nb[1] * c_out; c.nb[3] = c.nb[2];
-+            c.data = dst_data + pb0;
-+            c.src[0] = &a;
-+            c.src[1] = &b;
-+            ggml_compute_forward_mul_mat(params, &c);
++            // dst[oc][p] = sum_k kernel[oc][k] * patches[p][k], written in place (row stride OW*OH)
++            float * out0 = dst_data + pb0;
++            bool done = false;
++#ifdef GGML_USE_LLAMAFILE
++            done = llamafile_sgemm(params, pn, c_out, knl_n, patches, knl_n, knl_data, knl_n, out0, dst_plane,
++                                   GGML_TYPE_F16, GGML_TYPE_F16, GGML_TYPE_F32);
++#endif
++            if (!done) {
++                // portable kernel: each thread its own patches, F16 dot products accumulated in F32
++                for (int64_t p = p0; p < p1; ++p) {
++                    ggml_fp16_t * prow = patches + (p - pb0) * knl_n;
++                    for (int64_t oc = 0; oc < c_out; ++oc) {
++                        float v;
++                        ggml_vec_dot_f16((int) knl_n, &v, 0, prow, 0, (ggml_fp16_t *) knl_data + oc * knl_n, 0, 1);
++                        out0[oc * dst_plane + (p - pb0)] = v;
++                    }
++                }
++            }
 +
 +            ggml_barrier(params->threadpool);
 +        }

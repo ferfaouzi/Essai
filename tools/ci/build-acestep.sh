@@ -56,6 +56,8 @@ for abi in "$@"; do
     continue
   fi
   flags=""; [ "$abi" = arm64-v8a ] && flags="-march=armv8.2-a+dotprod+fp16"
+  # x86_64 is only the emulator (CI host with AVX2): without these the engine runs on plain SSE, ~10x slower
+  [ "$abi" = x86_64 ] && flags="-mavx2 -mfma -mf16c"
   cmake -B "b-$abi" -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" -DANDROID_ABI="$abi" \
     -DANDROID_PLATFORM=android-29 $opt_flags -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_OPENMP=OFF \
     -DGGML_NATIVE=OFF -DCMAKE_C_FLAGS="$flags" -DCMAKE_CXX_FLAGS="$flags" > "cmake-$abi.log"
