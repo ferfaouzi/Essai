@@ -12,6 +12,10 @@ private fun options(threads: Int) = OrtSession.SessionOptions().apply {
     setInterOpNumThreads(1)
     setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
     setExecutionMode(OrtSession.SessionOptions.ExecutionMode.SEQUENTIAL)
+    // Memory: with ONNX Runtime's arena and memory-pattern planning the separation network peaks at ~4.7 GB;
+    // without them ~2.2 GB for the same speed (measured: tools/remix/bench_ort.py). Phones need the latter.
+    setCPUArenaAllocator(false)
+    setMemoryPatternOptimization(false)
 }
 
 class OrtDemucs(model: File, threads: Int) : SeparationNetwork {

@@ -14,6 +14,8 @@ for threads in (1, 2, 4):
     so = ort.SessionOptions()
     so.intra_op_num_threads = threads
     so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+    so.enable_cpu_mem_arena = False   # as in the app (OrtModels.kt): 2.2 GB peak instead of 4.7 GB
+    so.enable_mem_pattern = False
     sess = ort.InferenceSession(os.path.join(d, "htdemucs_6s.onnx"), so, providers=["CPUExecutionProvider"])
     feeds = {i.name: (np.random.randn(*i.shape) * 0.1).astype(np.float32) for i in sess.get_inputs()}
     sess.run(None, feeds)

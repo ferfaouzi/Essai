@@ -50,7 +50,8 @@ class RemixStudioDeviceTest {
     private fun log(s: String) { Log.i("RemixTest", s); report.appendLine(s) }
     private fun secs(t0: Long) = "%.1f s".format((System.nanoTime() - t0) / 1e9)
     private fun mem() = "Java ${Runtime.getRuntime().let { (it.totalMemory() - it.freeMemory()) / 1048576 }} MB, " +
-        "native ${Debug.getNativeHeapAllocatedSize() / 1048576} MB"
+        "native ${Debug.getNativeHeapAllocatedSize() / 1048576} MB, peak RSS " +
+        (File("/proc/self/status").readLines().firstOrNull { it.startsWith("VmHWM") }?.substringAfter(':')?.trim() ?: "?")
 
     @Test
     fun a_fullStudioFlowOnTheDevice() {
