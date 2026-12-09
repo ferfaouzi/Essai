@@ -95,6 +95,18 @@ android {
             // the offline edition's AI model (lib/<abi>/libaimm_model.so, a GGUF file) is memory-mapped from there.
             useLegacyPackaging = true
             keepDebugSymbols += "**/libaimm_model.so"
+            // remix studio data files shipped as "libraries" (extracted at install, read in place): not ELF, never strip
+            keepDebugSymbols += listOf("**/libaimm_demucs.so", "**/libaimm_notes.so", "**/libaimm_sounds.so")
+        }
+    }
+    // the remix studio's device test imports a real 20 s song (tools/remix/testdata)
+    sourceSets["androidTestOnline"].assets.srcDir("../../tools/remix/testdata")
+
+    testOptions {
+        unitTests.all {
+            it.maxHeapSize = "3g"
+            // REMIX_MODELS / REMIX_MP3CODEC / REMIX_OUT come from the environment (tools/ci/fetch-remix-models.sh)
+            it.testLogging { events("passed", "failed", "skipped"); showStandardStreams = true }
         }
     }
     lint {
@@ -103,6 +115,11 @@ android {
         textOutput = file("stdout")
         checkReleaseBuilds = true
     }
+}
+
+// The phone's ONNX Runtime (Android AAR) cannot load on a desktop JVM: unit tests use the desktop one instead.
+configurations.configureEach {
+    if (name.endsWith("UnitTestRuntimeClasspath")) exclude(group = "com.microsoft.onnxruntime", module = "onnxruntime-android")
 }
 
 dependencies {
@@ -139,6 +156,11 @@ dependencies {
     implementation("io.coil-kt:coil-compose:2.7.0")
 
     "offlineImplementation"(project(":llm"))
+
+    // remix studio: stem separation and note recognition networks run with ONNX Runtime on the phone's CPU
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
+    // the JVM tests run the very same networks with the desktop build of ONNX Runtime (same Java API)
+    testImplementation("com.microsoft.onnxruntime:onnxruntime:1.22.0")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")

@@ -1,0 +1,80 @@
+name: Remix studio models
+
+# Prepares the on-device models of the remix studio once and publishes them as the GitHub release "remix-models-1":
+#   htdemucs_6s.onnx  stem separation (Demucs v4, MIT), exported from PyTorch and checked against it
+#   nmp.onnx          note transcription (Spotify Basic Pitch, Apache 2.0)
+#   GeneralUser-GS.sf2 instrument sounds (GeneralUser GS v2.0.3, free licence)
+#   ref-htdemucs_6s/  reference stems of tools/remix/testdata/song20s.mp3 for the app's JVM tests
+# Then times one separation segment on an ARM runner with the phone's instruction set.
+# Run by hand only: the app pins the published files by SHA-256 (tools/ci/fetch-remix-models.sh).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  DEMUCS_ONNX_COMMIT: 81fa192e6fcc88e35e887f6e6ccce91227f4e6f5
+  BASIC_PITCH_COMMIT: main
+  GUGS_COMMIT: 684543d5e5efaef08d02be50dcda8d552478fa60
+  TAG: remix-models-1
+
+jobs:
+  convert:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Python tools (PyTorch CPU, Demucs for ONNX)
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install torch==2.4.1 torchaudio==2.4.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install onnx==1.16.2 onnxruntime==1.20.1 soundfile numpy==1.26.4
+          git clone https://github.com/sevagh/demucs.onnx "$RUNNER_TEMP/demucs.onnx"
+          git -C "$RUNNER_TEMP/demucs.onnx" checkout -q $DEMUCS_ONNX_COMMIT
+          pip install -e "$RUNNER_TEMP/demucs.onnx/demucs-for-onnx"
+      - name: Export and check
+        run: |
+          mkdir -p out
+          ffmpeg -v error -i tools/remix/testdata/song20s.mp3 -ar 44100 -ac 2 -c:a pcm_f32le out/song20s.wav
+          python tools/remix/convert_models.py out out/song20s.wav
+      - name: Other model files
+        run: |
+          curl -fsSL -o out/nmp.onnx https://github.com/spotify/basic-pitch/raw/$BASIC_PITCH_COMMIT/basic_pitch/saved_models/icassp_2022/nmp.onnx
+          git clone --filter=blob:none --no-checkout https://github.com/mrbumpy409/GeneralUser-GS gugs
+          git -C gugs checkout -q $GUGS_COMMIT -- GeneralUser-GS.sf2 documentation/LICENSE.txt
+          cp gugs/GeneralUser-GS.sf2 out/; cp gugs/documentation/LICENSE.txt out/GeneralUser-GS-LICENSE.txt
+          (cd out && tar czf ref-htdemucs_6s.tgz ref-htdemucs_6s song20s.wav report.json)
+          sha256sum out/htdemucs_6s.onnx out/nmp.onnx out/GeneralUser-GS.sf2 | tee out/SHA256SUMS
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: remix-models
+          path: |
+            out/htdemucs_6s.onnx
+            out/nmp.onnx
+            out/report.json
+            out/SHA256SUMS
+      - name: Publish the release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release view $TAG > /dev/null 2>&1 || gh release create $TAG --prerelease --target ${{ github.sha }} \
+            --title "Remix studio models" --notes "On-device models of the remix studio (see .github/workflows/remix-models.yml)."
+          gh release upload $TAG --clobber out/htdemucs_6s.onnx out/nmp.onnx out/GeneralUser-GS.sf2 \
+            out/GeneralUser-GS-LICENSE.txt out/ref-htdemucs_6s.tgz out/report.json out/SHA256SUMS
+
+  arm-bench:
+    needs: convert
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - uses: actions/download-artifact@v4
+        with: { name: remix-models, path: models }
+      - run: pip install onnxruntime==1.20.1 numpy==1.26.4
+      - name: Time the separation network and the transcription network (1, 2, 4 threads)
+        run: python tools/remix/bench_ort.py models | tee bench.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: remix-arm-bench, path: bench.txt }
