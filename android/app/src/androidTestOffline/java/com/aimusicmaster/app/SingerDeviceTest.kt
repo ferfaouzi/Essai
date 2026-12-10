@@ -145,6 +145,15 @@ class SingerDeviceTest {
         timed("effects + mastering") { SingerStudio.preview(ctx, mastered = true) }
         val m = SingerStudio.preview(ctx, mastered = true)!!
         WavReader(m).use { r -> log("mastered preview ${"%.1f".format(r.durationSec)}s"); assertEquals(v3.durationSec, r.durationSec, 0.2) }
+        // 6) lyric video (MP4 with H.264 + AAC, the song's length)
+        timed("lyric video") { SingerStudio.exportVideo(ctx, never).file.copyTo(out("singer-4-video.mp4"), true) }
+        val ex = android.media.MediaExtractor().apply { setDataSource(out("singer-4-video.mp4").absolutePath) }
+        val mimes = (0 until ex.trackCount).map { ex.getTrackFormat(it).getString(android.media.MediaFormat.KEY_MIME) }
+        val vdur = (0 until ex.trackCount).maxOf { ex.getTrackFormat(it).getLong(android.media.MediaFormat.KEY_DURATION) } / 1e6
+        ex.release()
+        log("video tracks=$mimes duration=${"%.1f".format(vdur)}s size=${out("singer-4-video.mp4").length() / 1024} KB")
+        assertTrue(mimes.any { it == "video/avc" } && mimes.any { it?.startsWith("audio/") == true })
+        assertEquals(v3.durationSec, vdur, 1.0)
         log("ALL SINGER STEPS PASSED")
         out("singer-device-report.txt").writeText(report.toString())
     }

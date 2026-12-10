@@ -46,7 +46,7 @@ import java.io.IOException
 object SingerStudio {
     const val MAX_SECONDS = 6 * 60
 
-    enum class Op { CREATE, IMPORT_SONG, IMPORT_INSTRUMENTAL, SING_OVER, REPLACE, SINGER, STYLE, MAGIC, TEMPO, EXPORT, ADD_VOICE }
+    enum class Op { CREATE, IMPORT_SONG, IMPORT_INSTRUMENTAL, SING_OVER, REPLACE, SINGER, STYLE, MAGIC, TEMPO, EXPORT, VIDEO, ADD_VOICE }
 
     /** How closely a cover follows its source (share of the diffusion steps that see it). Tuned in tools/ci/singer. */
     var COVER_STRENGTH = 1.0
@@ -544,6 +544,41 @@ object SingerStudio {
         val e = Export(shown, RemixStudio.saveToMusic(ctx, file, shown, mime), file, mime)
         _state.update { it.copy(lastExport = e) }
         return e
+    }
+
+    /** Lyric video (MP4) of the final mastered song with karaoke lines and a visualizer; saved in Movies. */
+    fun exportVideo(ctx: Context, cancelled: () -> Boolean): Export {
+        val p = project()
+        val v = p.version ?: throw IOException("no_song")
+        val wav = preview(ctx, mastered = true, { progress(it * 0.2f, "export") }, cancelled) ?: throw IOException("no_song")
+        val dir = File(ctx.cacheDir, "export").apply { mkdirs() }
+        dir.listFiles()?.forEach { if (it.name.startsWith("singer-") && it.extension == "mp4") it.delete() }
+        val title = p.doc.title.ifBlank { "Chanson" }.replace(Regex("[\\\\/:*?\"<>|]"), " ").trim().take(60)
+        val file = File(dir, "singer-$title - video.mp4")
+        val offset = p.doc.fx.offsetMs / 1000.0
+        val lines = v.timing.map { it.copy(start = it.start + offset, end = it.end + offset) }
+        LyricVideo.render(wav, lines, p.doc.title.ifBlank { "AI Music Master" }, file, work("video"), { progress(0.2f + it * 0.77f, "video") }, cancelled)
+        val shown = file.name.removePrefix("singer-")
+        val uri = saveVideo(ctx, file, shown)
+        val e = Export(shown, uri, file, "video/mp4")
+        _state.update { it.copy(lastExport = e) }
+        return e
+    }
+
+    private fun saveVideo(ctx: Context, file: File, name: String): Uri? {
+        val values = android.content.ContentValues().apply {
+            put(android.provider.MediaStore.Video.Media.DISPLAY_NAME, name)
+            put(android.provider.MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+            put(android.provider.MediaStore.Video.Media.RELATIVE_PATH, android.os.Environment.DIRECTORY_MOVIES + "/AI Music Master")
+            put(android.provider.MediaStore.Video.Media.IS_PENDING, 1)
+        }
+        val r = ctx.contentResolver
+        val uri = r.insert(android.provider.MediaStore.Video.Media.getContentUri(android.provider.MediaStore.VOLUME_EXTERNAL_PRIMARY), values) ?: return null
+        return try {
+            r.openOutputStream(uri)?.use { o -> file.inputStream().use { it.copyTo(o) } } ?: throw IOException("no output")
+            values.clear(); values.put(android.provider.MediaStore.Video.Media.IS_PENDING, 0)
+            r.update(uri, values, null, null); uri
+        } catch (e: IOException) { r.delete(uri, null, null); null }
     }
 
     /** Sends the current mix to the remix studio (instrument change, 6-track mixer). */

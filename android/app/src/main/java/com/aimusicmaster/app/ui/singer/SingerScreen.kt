@@ -181,6 +181,9 @@ fun SingerScreen(onOpenRemix: () -> Unit = {}) {
                 if (version.vocals != null) EditorCard(doc, busy, vm)
                 MasterCard(doc, vm)
                 GoldButton(tr("export"), Modifier.testTag("singer_export"), enabled = !busy) { dialog = "export" }
+                OutlinedButton(onClick = { SingerWorker.video(context) }, enabled = !busy && version.vocals != null,
+                    modifier = Modifier.fillMaxWidth().testTag("singer_video")) { Text(tr("video")) }
+                Text(tr("video_help"), style = MaterialTheme.typography.bodySmall, color = TextDim)
                 state.lastExport?.let { e ->
                     PremiumCard {
                         Text(tr("exported", e.name), color = Gold)

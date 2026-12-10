@@ -183,6 +183,15 @@ object SingerText {
         "m_bright" to Triple("Brillant", "Bright", "لامع"),
         "m_loud" to Triple("Fort", "Loud", "قوي"),
         "lufs" to Triple("Volume cible", "Target loudness", "المستوى المستهدف"),
+        "video" to Triple("Vidéo des paroles (MP4)", "Lyric video (MP4)", "فيديو الكلمات (MP4)"),
+        "video_help" to Triple("Paroles karaoké, fond animé et visualiseur audio, 720×1280. Enregistrée dans Films / AI Music Master.",
+            "Karaoke lyrics, animated background and audio visualizer, 720×1280. Saved in Movies / AI Music Master.",
+            "كلمات كاريوكي وخلفية متحركة ومؤثرات صوتية مرئية، 720×1280. يُحفظ في Movies / AI Music Master."),
+        "job_VIDEO" to Triple("Création de la vidéo…", "Making the video…", "صنع الفيديو…"),
+        "stage_video" to Triple("images et encodage", "frames and encoding", "الصور والترميز"),
+        "stage_export" to Triple("préparation", "preparing", "تحضير"),
+        "stage_import" to Triple("lecture du fichier", "reading the file", "قراءة الملف"),
+        "stage_tempo" to Triple("étirement temporel", "time stretching", "تمديد الزمن"),
         "export" to Triple("Exporter", "Export", "تصدير"),
         "export_what" to Triple("Quoi ?", "What?", "ماذا؟"),
         "export_final" to Triple("Chanson finale", "Final song", "الأغنية النهائية"),
@@ -223,9 +232,9 @@ object SingerText {
         "err_voice_too_short" to Triple("La voix doit durer au moins 4 secondes.", "The voice must last at least 4 seconds.", "يجب أن يدوم الصوت 4 ثوانٍ على الأقل."),
         "err_mic" to Triple("Micro indisponible.", "Microphone unavailable.", "الميكروفون غير متاح."),
         "err_generic" to Triple("Erreur : %1\$s", "Error: %1\$s", "خطأ: %1\$s"),
-        "honest" to Triple("Le chant vient d'un vrai modèle de chant IA (ACE-Step 1.5) qui tourne sur le téléphone. La voix choisie guide le timbre sans en être une copie exacte ; le dialecte tunisien est chanté avec la prononciation arabe du modèle. Pas encore disponible : vidéo MP4 des paroles.",
-            "Singing comes from a real AI singing model (ACE-Step 1.5) running on the phone. The chosen voice guides the tone without being an exact copy; Tunisian dialect is sung with the model's Arabic pronunciation. Not available yet: MP4 lyric video.",
-            "الغناء من نموذج غناء حقيقي (ACE-Step 1.5) يعمل على الهاتف. الصوت المختار يوجّه الطابع وليس نسخة مطابقة؛ اللهجة التونسية تُغنّى بنطق النموذج العربي. غير متوفر بعد: فيديو MP4 للكلمات."),
+        "honest" to Triple("Le chant vient d'un vrai modèle de chant IA (ACE-Step 1.5) qui tourne sur le téléphone. La voix choisie guide le timbre sans en être une copie exacte ; le dialecte tunisien est chanté avec la prononciation arabe du modèle.",
+            "Singing comes from a real AI singing model (ACE-Step 1.5) running on the phone. The chosen voice guides the tone without being an exact copy; Tunisian dialect is sung with the model's Arabic pronunciation.",
+            "الغناء من نموذج غناء حقيقي (ACE-Step 1.5) يعمل على الهاتف. الصوت المختار يوجّه الطابع وليس نسخة مطابقة؛ اللهجة التونسية تُغنّى بنطق النموذج العربي."),
     )
 
     fun get(lang: String, key: String, vararg args: Any): String {

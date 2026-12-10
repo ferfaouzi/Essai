@@ -70,6 +70,7 @@ class SingerWorker(context: Context, params: WorkerParameters) : CoroutineWorker
                             d.getString(KEY_TEXT) ?: "", cancelled)
                         SingerStudio.Op.TEMPO -> SingerStudio.tempo(d.getDouble(KEY_FACTOR, 1.0), cancelled)
                         SingerStudio.Op.EXPORT -> SingerStudio.export(ctx, d.getString(KEY_KIND) ?: "final", d.getInt(KEY_KBPS, 320), cancelled)
+                        SingerStudio.Op.VIDEO -> SingerStudio.exportVideo(ctx, cancelled)
                         SingerStudio.Op.ADD_VOICE -> SingerStudio.addVoice(d.getString(KEY_URI)?.let { Uri.parse(it) },
                             d.getString(KEY_FILE)?.let { File(it) }, d.getString(KEY_TEXT) ?: "", d.getString(KEY_CONSENT) ?: "", cancelled)
                     }
@@ -129,6 +130,7 @@ class SingerWorker(context: Context, params: WorkerParameters) : CoroutineWorker
             enqueue(ctx, SingerStudio.Op.MAGIC, KEY_TARGET to target, KEY_T0 to t0, KEY_T1 to t1, KEY_TEXT to lyrics)
         fun tempo(ctx: Context, factor: Double) = enqueue(ctx, SingerStudio.Op.TEMPO, KEY_FACTOR to factor)
         fun export(ctx: Context, kind: String, kbps: Int) = enqueue(ctx, SingerStudio.Op.EXPORT, KEY_KIND to kind, KEY_KBPS to kbps)
+        fun video(ctx: Context) = enqueue(ctx, SingerStudio.Op.VIDEO)
         fun addVoice(ctx: Context, uri: Uri?, recorded: File?, name: String, consent: String) =
             enqueue(ctx, SingerStudio.Op.ADD_VOICE, KEY_URI to uri?.toString(), KEY_FILE to recorded?.absolutePath, KEY_TEXT to name, KEY_CONSENT to consent)
 

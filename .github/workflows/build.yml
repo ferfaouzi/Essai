@@ -374,7 +374,7 @@ jobs:
           ls singer-device/*.mp3 2>/dev/null || exit 0
           gh release view singer-samples > /dev/null 2>&1 || gh release create singer-samples --prerelease --title "AI Singer samples" \
             --notes "Songs made by the AI Singer on the Android emulator (tools/ci/singer-e2e.sh)."
-          gh release upload singer-samples singer-device/*.mp3 singer-device/*.wav singer-device/singer-device-report.txt --clobber || true
+          gh release upload singer-samples singer-device/*.mp3 singer-device/*.mp4 singer-device/*.wav singer-device/singer-device-report.txt --clobber || true
       - uses: actions/upload-artifact@v4
         continue-on-error: true
         if: always()
