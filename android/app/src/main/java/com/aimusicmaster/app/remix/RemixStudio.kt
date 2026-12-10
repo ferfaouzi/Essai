@@ -178,7 +178,7 @@ object RemixStudio {
         if (code != 0 || !mp3.exists() || mp3.length() < 1000) throw IOException("mp3 encoder failed ($code): ${log.takeLast(300)}")
     }
 
-    private fun saveToMusic(ctx: Context, file: File, name: String, mime: String): Uri? {
+    internal fun saveToMusic(ctx: Context, file: File, name: String, mime: String): Uri? {
         val values = ContentValues().apply {
             put(MediaStore.Audio.Media.DISPLAY_NAME, name)
             put(MediaStore.Audio.Media.MIME_TYPE, mime)

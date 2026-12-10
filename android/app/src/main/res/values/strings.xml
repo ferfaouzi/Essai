@@ -305,7 +305,7 @@
     <string name="job_remaining">about %1$s left</string>
 
     <!-- remix studio -->
-    <string name="tab_remix">Remix</string>
+    <string name="tab_remix">AI Studio</string>
     <string name="remix_title">Remix Studio</string>
     <string name="remix_subtitle">Import a song, separate its tracks, change the instruments, export. Everything runs on the phone.</string>
     <string name="remix_engine_missing">The remix engine is missing from this build of the app.</string>
@@ -402,4 +402,5 @@
     <string name="timbre_bendir">Bendir</string>
     <string name="timbre_acoustic_kit">Acoustic drum kit</string>
     <string name="timbre_electronic_kit">Electronic drums</string>
+    <string name="singer_notif">AI Singer</string>
 </resources>

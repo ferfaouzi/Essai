@@ -26,7 +26,7 @@ class Lab:
     def __init__(self, a):
         self.bin = Path(a.bin)
         self.models = a.models
-        self.out = Path(a.out)
+        self.out = Path(a.out).resolve()
         self.threads = a.threads
         self.out.mkdir(parents=True, exist_ok=True)
         self.results = []
@@ -61,7 +61,7 @@ class Lab:
         cmd = [self.bin / "ace-synth", "--models", self.models, "--request", "song0.json", "--vae-chunk", "256",
                "--vae-overlap", "8"]
         if ref:
-            cmd += ["--ref-audio", ref]
+            cmd += ["--ref-audio", str(Path(ref).resolve())]
         t += self.run(cmd, w)
         return w / "song00.mp3", t
 
@@ -74,10 +74,10 @@ class Lab:
                "mp3_bitrate": 192}
         req.update(extra or {})
         (w / "edit.json").write_text(json.dumps(req, ensure_ascii=False, indent=1))
-        cmd = [self.bin / "ace-synth", "--models", self.models, "--request", "edit.json", "--src-audio", src,
-               "--vae-chunk", "256", "--vae-overlap", "8"]
+        cmd = [self.bin / "ace-synth", "--models", self.models, "--request", "edit.json", "--src-audio",
+               str(Path(src).resolve()), "--vae-chunk", "256", "--vae-overlap", "8"]
         if ref:
-            cmd += ["--ref-audio", ref]
+            cmd += ["--ref-audio", str(Path(ref).resolve())]
         t = self.run(cmd, w)
         return w / "edit0.mp3", t
 

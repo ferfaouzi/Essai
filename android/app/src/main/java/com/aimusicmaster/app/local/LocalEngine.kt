@@ -121,7 +121,7 @@ class LocalEngine(private val context: Context, baseHttp: OkHttpClient) {
      * One heavy render at a time: two songs sung together would each need ~3 GB and both would crawl
      * (or Android would close the app). The second song waits with the "waiting" stage and starts right after.
      */
-    private val heavy = kotlinx.coroutines.sync.Mutex()
+    private val heavy = HeavyWork.lock
 
     /** Runs one job to the end. Never throws except for cancellation; failures are written to the job. */
     suspend fun run(jobId: String) {
@@ -447,4 +447,9 @@ class LocalEngine(private val context: Context, baseHttp: OkHttpClient) {
     companion object {
         const val MAX_ACTIVE = 3
     }
+}
+
+/** One heavy AI job at a time across the app (studio songs and the singer studio share the phone's memory). */
+object HeavyWork {
+    val lock = kotlinx.coroutines.sync.Mutex()
 }

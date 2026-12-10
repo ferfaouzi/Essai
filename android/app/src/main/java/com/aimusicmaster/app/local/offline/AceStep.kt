@@ -30,6 +30,33 @@ class AceStep(context: Context) {
         val durationSeconds: Int,
         val bpm: Int?,
         val seed: Int,
+        /** Timbre reference (a voice the user may use): the singing model matches its tone. */
+        val refAudio: File? = null,
+        /** e.g. "A minor"; null lets the model choose. */
+        val keyscale: String? = null,
+        /** 48 kHz 16-bit WAV instead of MP3 (for the singer studio, which keeps working on the audio). */
+        val wav: Boolean = false,
+    )
+
+    /**
+     * Change an existing recording with the singing model, without the planning step:
+     *  cover-nofsq  same structure, rhythm and melody as [src], new words / voice ([strength] = share of the steps
+     *               that follow the source: 1 = closest)
+     *  repaint      only [regionStart]..[regionEnd] seconds are made again, the rest of [src] is kept
+     */
+    data class Edit(
+        val task: String,
+        val src: File,
+        val caption: String,
+        val lyrics: String,
+        val language: String,
+        val seed: Int,
+        val refAudio: File? = null,
+        val strength: Double = 1.0,
+        val regionStart: Double = 0.0,
+        val regionEnd: Double = -1.0,
+        val keyscale: String? = null,
+        val bpm: Int? = null,
     )
 
     private val app = context.applicationContext
@@ -90,13 +117,14 @@ class AceStep(context: Context) {
                 put("caption", req.caption.take(900))
                 put("lyrics", if (req.instrumental) "[Instrumental]" else req.lyrics)
                 req.bpm?.let { put("bpm", it.coerceIn(40, 220)) }
+                req.keyscale?.let { put("keyscale", it) }
                 put("duration", secs)
                 put("vocal_language", if (req.instrumental) "unknown" else vocalLanguage(req.language))
                 put("seed", req.seed)
                 put("inference_steps", 8)
                 put("lm_model", LM_MODEL)
                 put("synth_model", DIT_MODEL)
-                put("output_format", "mp3")
+                put("output_format", if (req.wav) "wav16" else "mp3")
                 put("mp3_bitrate", 192)
             }
             val request = File(workDir, "song.json")
@@ -116,10 +144,12 @@ class AceStep(context: Context) {
         }
         // the plan is saved: from here an interrupted song restarts at the singing step
         clock.enter(Stage.VOICE)
-        val mp3 = File(workDir, "song00.mp3")
+        val mp3 = File(workDir, if (req.wav) "song00.wav" else "song00.mp3")
         mp3.delete()
-        run(listOf(synth.absolutePath, "--models", dir.absolutePath, "--request", planned.absolutePath,
-            "--vae-chunk", VAE_CHUNK.toString(), "--vae-overlap", VAE_OVERLAP.toString()), workDir, cancelled,
+        val synthCmd = listOf(synth.absolutePath, "--models", dir.absolutePath, "--request", planned.absolutePath,
+            "--vae-chunk", VAE_CHUNK.toString(), "--vae-overlap", VAE_OVERLAP.toString()) +
+            (req.refAudio?.let { listOf("--ref-audio", it.absolutePath) } ?: emptyList())
+        run(synthCmd, workDir, cancelled,
             tick = clock::tick) { line ->
             when {
                 line.startsWith("[DiT] Step") -> DIT_STEP.find(line)?.let { m ->
@@ -142,6 +172,63 @@ class AceStep(context: Context) {
         if (!mp3.renameTo(out)) mp3.copyTo(out, overwrite = true)
         clock.inside(Stage.EXPORT, 1.0)
         clock.finish()?.let { it.save(app) }
+    }
+
+    /**
+     * Blocking: runs [e] on the synthesizer and writes a 48 kHz WAV to [out]. Progress: load + reading the source
+     * 0-15 %, the diffusion steps 15-75 %, the audio decoder 75-95 %, writing 95-99 %.
+     */
+    fun edit(e: Edit, workDir: File, out: File, onProgress: (Progress) -> Unit, cancelled: () -> Boolean) {
+        workDir.mkdirs()
+        val json = buildJsonObject {
+            put("task_type", e.task)
+            put("caption", e.caption.take(900))
+            put("lyrics", e.lyrics.ifBlank { "[Instrumental]" })
+            put("vocal_language", if (e.lyrics.isBlank()) "unknown" else vocalLanguage(e.language))
+            put("seed", e.seed)
+            put("inference_steps", 8)
+            put("synth_model", DIT_MODEL)
+            put("output_format", "wav16")
+            e.keyscale?.let { put("keyscale", it) }
+            e.bpm?.let { put("bpm", it.coerceIn(40, 220)) }
+            if (e.task == "repaint") {
+                put("repainting_start", e.regionStart)
+                put("repainting_end", e.regionEnd)
+            } else {
+                put("audio_cover_strength", e.strength.coerceIn(0.0, 1.0))
+            }
+        }
+        val request = File(workDir, "edit.json")
+        request.writeText(AppJson.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), json))
+        val result = File(workDir, "edit0.wav")
+        result.delete()
+        val start = System.currentTimeMillis()
+        var frac = 0.0
+        fun emit(f: Double, stage: String) {
+            frac = maxOf(frac, f)
+            val el = (System.currentTimeMillis() - start) / 1000.0
+            onProgress(Progress(frac, stage, if (frac > 0.2) (el * (1 - frac) / frac).toInt().coerceAtLeast(1) else null))
+        }
+        emit(0.02, "ace_prep")
+        val cmd = listOf(synth.absolutePath, "--models", dir.absolutePath, "--request", request.absolutePath,
+            "--src-audio", e.src.absolutePath, "--vae-chunk", VAE_CHUNK.toString(), "--vae-overlap", VAE_OVERLAP.toString()) +
+            (e.refAudio?.let { listOf("--ref-audio", it.absolutePath) } ?: emptyList())
+        run(cmd, workDir, cancelled, tick = { emit(frac, if (frac < 0.15) "ace_prep" else if (frac < 0.75) "ace_voice" else "ace_render") }) { line ->
+            when {
+                line.startsWith("[Encode-Src]") -> emit(0.12, "ace_prep")
+                line.startsWith("[DiT] Step") -> DIT_STEP.find(line)?.let { m ->
+                    emit(0.15 + 0.60 * m.groupValues[1].toDouble() / m.groupValues[2].toDouble(), "ace_voice")
+                }
+                line.startsWith("[VAE] Tile") -> DIT_STEP.find(line)?.let { m ->
+                    emit(0.75 + 0.20 * m.groupValues[1].toDouble() / m.groupValues[2].toDouble(), "ace_render")
+                }
+                line.startsWith("[VAE-Decode") -> emit(0.95, "ace_export")
+            }
+        }
+        if (!result.exists() || result.length() < 10_000) throw IllegalStateException("ace_synth_no_output")
+        out.parentFile?.mkdirs()
+        if (!result.renameTo(out)) result.copyTo(out, overwrite = true)
+        emit(0.99, "ace_export")
     }
 
     private fun validPlan(f: File): Boolean = try {
