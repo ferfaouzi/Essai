@@ -19,6 +19,8 @@ jobs:
     env:
       ACE_HOST_FLAGS: -march=armv8.2-a+dotprod+fp16
       M: ${{ github.workspace }}/../ace-models
+      LAB_ONLY: sing,over,replace,magic,lego
+      LAB_STRENGTHS: "0.45,0.3,0.2"
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg clang > /dev/null
@@ -33,10 +35,16 @@ jobs:
           path: ${{ github.workspace }}/../ace-models
           key: ace-step-1.5-models-v1
       - run: bash tools/ci/fetch-ace-models.sh "$M"
+      - name: Base DiT for the lego case (optional)
+        run: |
+          curl -fsSL https://huggingface.co/api/models/Serveurperso/ACE-Step-1.5-GGUF/tree/main | python3 -c "import sys,json; [print(f['path'], f.get('size')) for f in json.load(sys.stdin)]"
+          f=acestep-v15-base-Q4_K_M.gguf
+          [ -s "$M/$f" ] || curl -fL --retry 4 -o "$M/$f" "https://huggingface.co/Serveurperso/ACE-Step-1.5-GGUF/resolve/main/$f" || rm -f "$M/$f"
+          ls -la "$M"
       - name: Build the engine (same patches as the app)
         run: bash tools/ci/build-acestep.sh "$RUNNER_TEMP/opt" host
       - name: Lab
-        run: python tools/ci/singer/lab.py --bin "$RUNNER_TEMP/opt/host-bin" --models "$M" --out lab-out --threads 4 | tee lab-out.log; cat lab-out/report.md >> "$GITHUB_STEP_SUMMARY"
+        run: python tools/ci/singer/lab.py --bin "$RUNNER_TEMP/opt/host-bin" --models "$M" --out lab-out --threads 4 --only "${LAB_ONLY:-}" --strengths "${LAB_STRENGTHS:-1.0,0.6}" --base-model "$([ -s "$M/acestep-v15-base-Q4_K_M.gguf" ] && echo acestep-v15-base-Q4_K_M.gguf)" | tee lab-out.log; cat lab-out/report.md >> "$GITHUB_STEP_SUMMARY"
       - name: Publish the files (for listening)
         if: always()
         env: { GH_TOKEN: "${{ github.token }}" }

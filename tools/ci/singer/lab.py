@@ -172,6 +172,15 @@ class Lab:
         onset = float(np.corrcoef(oa, ob)[0, 1])
         return round(chroma, 2), round(onset, 2)
 
+    def key_fit(self, vocals, music):
+        """How well the voice's notes sit in the music's harmony: correlation of their whole-song chroma."""
+        import librosa, numpy as np
+        yv, sr = librosa.load(str(vocals), sr=22050, mono=True)
+        ym, _ = librosa.load(str(music), sr=22050, mono=True)
+        cv = librosa.feature.chroma_cqt(y=yv, sr=sr).mean(axis=1)
+        cm = librosa.feature.chroma_cqt(y=ym, sr=sr).mean(axis=1)
+        return round(float(np.corrcoef(cv, cm)[0, 1]), 2)
+
     def region_change(self, orig, new, t0, t1):
         """Relative difference (dB of residual) inside and outside [t0, t1]."""
         import numpy as np
@@ -221,11 +230,17 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--strengths", default="1.0,0.6")
+    ap.add_argument("--only", default="", help="comma list: sing,voice,over,replace,magic,tunisian,lego")
+    ap.add_argument("--base-model", default="", help="base DiT file name for the lego case (optional)")
     a = ap.parse_args()
     lab = Lab(a)
     strengths = [float(s) for s in a.strengths.split(",")]
 
+    only = set(filter(None, a.only.split(",")))
+
     def safe(fn):
+        if only and fn.__name__ not in only:
+            return
         try:
             fn()
         except Exception as e:  # one failing experiment must not hide the others
@@ -237,7 +252,7 @@ def main():
 
     # 1. lyrics -> singing, female and male voice
     def sing():
-        for tag, cap in (("f", CAP_F), ("m", CAP_M)):
+        for tag, cap in ((("f", CAP_F),) if only else (("f", CAP_F), ("m", CAP_M))):
             mp3, t = lab.song(f"sing-{tag}", cap, L.FR_A)
             voc, acc = lab.separate(mp3)
             st[tag] = (mp3, voc, acc)
@@ -260,7 +275,7 @@ def main():
         instr, t0 = lab.song("instrumental", CAP_INSTR, "[Instrumental]", lang="unknown")
         st["instr"] = instr
         lab.record(case="instrumental", seconds=round(t0), tempo=lab.tempo(instr), file=str(instr))
-        for task in ("cover-nofsq", "cover"):
+        for task in (("cover-nofsq",) if only else ("cover-nofsq", "cover")):
             for s in strengths:
                 name = f"over-{task}-{s}"
                 mp3, t = lab.edit(name, task, instr, CAP_F, L.FR_A, ref=str(st["f"][1]) if "f" in st else None,
@@ -269,6 +284,7 @@ def main():
                 final = lab.mix(voc, instr, lab.out / name / "final.wav")
                 ch, on = lab.similarity(acc, instr)
                 lab.record(case=name, seconds=round(t), words=lab.word_score(lab.whisper(voc, "fr"), L.FR_A),
+                           key_fit=lab.key_fit(voc, instr),
                            pitch_hz=lab.pitch(voc), accomp_chroma=ch, accomp_onset=on, tempo=lab.tempo(final),
                            instr_tempo=lab.tempo(instr), file=str(final))
     safe(over)
@@ -278,7 +294,7 @@ def main():
         if "f" not in st:
             return
         orig, ovoc, oacc = st["f"]
-        for task in ("cover-nofsq", "cover"):
+        for task in (("cover-nofsq",) if only else ("cover-nofsq", "cover")):
             for s in strengths:
                 name = f"replace-{task}-{s}"
                 mp3, t = lab.edit(name, task, orig, CAP_F, L.FR_B, ref=str(orig), extra={"audio_cover_strength": s})
@@ -287,7 +303,8 @@ def main():
                 ch, on = lab.similarity(acc, oacc)
                 heard = lab.whisper(voc, "fr")
                 lab.record(case=name, seconds=round(t), words_new=lab.word_score(heard, L.FR_B),
-                           words_old=lab.word_score(heard, L.FR_A), pitch_hz=lab.pitch(voc), orig_pitch_hz=lab.pitch(ovoc),
+                           words_old=lab.word_score(heard, L.FR_A), key_fit=lab.key_fit(voc, oacc),
+                           orig_key_fit=lab.key_fit(ovoc, oacc), pitch_hz=lab.pitch(voc), orig_pitch_hz=lab.pitch(ovoc),
                            accomp_chroma=ch, accomp_onset=on, tempo=lab.tempo(final), orig_tempo=lab.tempo(orig),
                            file=str(final))
     safe(replace)
@@ -305,12 +322,18 @@ def main():
             k = sum(1 for j, tw in enumerate(target) if i + j < len(got) and got[i + j] == tw)
             if best is None or k > best[0]:
                 best = (k, i)
-        if not best or best[0] < 2:
-            lab.record(case="magic", error="phrase not found by whisper", heard=" ".join(got))
-            return
-        i = best[1]
-        t0 = max(0.0, heard[i][0] - 0.4)
-        t1 = heard[min(len(heard) - 1, i + len(target) - 1)][1] + 0.4
+        if best and best[0] >= 2:
+            i = best[1]
+            t0 = max(0.0, heard[i][0] - 0.4)
+            t1 = heard[min(len(heard) - 1, i + len(target) - 1)][1] + 0.4
+        else:
+            # the chorus' first line sits just before the first "on danse"
+            k = next((j for j in range(len(got) - 1) if got[j] == "on" and got[j + 1].startswith("dans")), None)
+            if k is None:
+                lab.record(case="magic", error="phrase not found by whisper", heard=" ".join(got))
+                return
+            t1 = heard[k][0] - 0.1
+            t0 = max(0.0, t1 - 3.2)
         mp3, t = lab.edit("magic", "repaint", orig, CAP_F, L.FR_A_MAGIC, ref=str(orig),
                           extra={"repainting_start": round(t0, 2), "repainting_end": round(t1, 2)})
         voc, _ = lab.separate(mp3)
@@ -319,6 +342,20 @@ def main():
                    words_new_in_region=lab.word_score(lab.whisper(voc, "fr", clip=(t0, t1)), L.MAGIC_NEW),
                    snr_inside_db=inside, snr_outside_db=outside, file=str(mp3))
     safe(magic)
+
+    # 5b. lego: a vocals track generated over the instrumental by the base model (needs acestep-v15-base)
+    def lego():
+        if not a.base_model or "instr" not in st:
+            return
+        instr = st["instr"]
+        mp3, t = lab.edit("lego-vocals", "lego", instr, CAP_F, L.FR_A, ref=str(st["f"][1]) if "f" in st else None,
+                          extra={"synth_model": a.base_model, "track": "vocals", "inference_steps": 30, "guidance_scale": 1.0, "shift": 1.0})
+        voc, acc = lab.separate(mp3)
+        final = lab.mix(voc, instr, lab.out / "lego-vocals" / "final.wav")
+        ch, on = lab.similarity(acc, instr)
+        lab.record(case="lego-vocals", seconds=round(t), words=lab.word_score(lab.whisper(voc, "fr"), L.FR_A),
+                   key_fit=lab.key_fit(voc, instr), accomp_chroma=ch, accomp_onset=on, pitch_hz=lab.pitch(voc), file=str(final))
+    safe(lego)
 
     # 6. Tunisian: sing, then replace the lyrics (Whisper is weak on the dialect: listen to the files)
     def tunisian():
