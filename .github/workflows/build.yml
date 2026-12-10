@@ -467,7 +467,7 @@ jobs:
         if: always() && matrix.api == 33
         run: |
           ls ace-emulator-*.mp3 2>/dev/null || exit 0
-          sudo apt-get install -yq ffmpeg > /dev/null 2>&1 || true
+          command -v ffprobe || { sudo apt-get update -q > /dev/null && sudo apt-get install -yq ffmpeg > /dev/null; }
           for f in ace-emulator-*.mp3; do
             d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f")
             err=$(ffmpeg -v error -i "$f" -f null - 2>&1)
