@@ -318,10 +318,23 @@ def main():
         plan = json.loads((Path(orig).parent / "song0.json").read_text())
         meta = {k: plan[k] for k in ("keyscale", "bpm") if plan.get(k)}
         s = strengths[0]
-        variants = [("mixref", str(orig), {}, 7), ("vocref", str(ovoc), {}, 7), ("vocref-meta", str(ovoc), meta, 7),
-                    ("mixref-meta", str(orig), meta, 7), ("noref", None, {}, 7), ("vocref-meta-s11", str(ovoc), meta, 11),
-                    ("mixref-s11", str(orig), {}, 11)]
-        for tag, ref, extra, seed in variants:
+        # a key a detector can confuse with the planned one (the relative major's dominant / fifth)
+        wrong = {**meta, "keyscale": "E major" if meta.get("keyscale") != "E major" else "B major"}
+        variants = [("vocref-meta", str(ovoc), meta, 7), ("vocref-wrongkey", str(ovoc), wrong, 7),
+                    ("vocref-bpm-only", str(ovoc), {k: v for k, v in meta.items() if k == "bpm"}, 7)]
+        if os.environ.get("LAB_FULL"):
+            variants += [("mixref", str(orig), {}, 7), ("vocref", str(ovoc), {}, 7), ("mixref-meta", str(orig), meta, 7),
+                         ("noref", None, {}, 7), ("vocref-meta-s11", str(ovoc), meta, 11), ("mixref-s11", str(orig), {}, 11)]
+        # the emulator test: a 30 s song, then the same replace
+        s30, _ = lab.song("sing-f30", CAP_F, L.FR_A, secs=30)
+        v30, a30 = lab.separate(s30)
+        p30 = json.loads((Path(s30).parent / "song0.json").read_text())
+        m30 = {k: p30[k] for k in ("keyscale", "bpm") if p30.get(k)}
+        w30 = {**m30, "keyscale": "E major" if m30.get("keyscale") != "E major" else "B major"}
+        lab.record(case="sing-f30", words=lab.word_score(lab.whisper(v30, "fr"), L.FR_A), meta=m30, file=str(s30))
+        jobs = [(t, r, e, sd, orig, oacc) for t, r, e, sd in variants]
+        jobs += [("30s-vocref-meta", str(v30), m30, 7, s30, a30), ("30s-vocref-wrongkey", str(v30), w30, 7, s30, a30)]
+        for tag, ref, extra, seed, orig, oacc in jobs:
             name = f"app-{tag}"
             mp3, t = lab.edit(name, "cover-nofsq", orig, CAP_F, L.FR_B, ref=ref, seed=seed,
                               extra={"audio_cover_strength": s, **extra})
@@ -330,7 +343,8 @@ def main():
             lab.record(case=name, seconds=round(t), words_new=lab.word_score(heard, L.FR_B),
                        words_old=lab.word_score(heard, L.FR_A), key_fit=lab.key_fit(voc, oacc),
                        accomp_chroma=lab.similarity(acc, oacc)[0], meta=extra, file=str(lab.mix(voc, oacc, lab.out / name / "final.wav")))
-        for tag, ref in (("repaint-mixref", str(orig)), ("repaint-vocref", str(ovoc))):
+        orig, ovoc, oacc = st["f"]
+        for tag, ref in ((("repaint-mixref", str(orig)), ("repaint-vocref", str(ovoc))) if os.environ.get("LAB_FULL") else ()):
             name = f"app-{tag}"
             mp3, t = lab.edit(name, "repaint", orig, CAP_F, L.FR_B, ref=ref,
                               extra={"repainting_start": 0.0, "repainting_end": -1, **meta})

@@ -164,6 +164,16 @@ object SingerStudio {
 
     private fun ace() = AceStep.get(appCtx)
 
+    /** keyscale and bpm of the engine's own plan (song0.json), when present. */
+    private fun plannedMeta(plan: File): Pair<String?, Int?>? = try {
+        if (!plan.exists()) null else {
+            val o = kotlinx.serialization.json.Json.parseToJsonElement(plan.readText()) as kotlinx.serialization.json.JsonObject
+            val key = (o["keyscale"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()?.takeIf { it.isNotEmpty() }
+            val bpm = (o["bpm"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toDoubleOrNull()?.toInt()?.takeIf { it in 40..220 }
+            if (key == null && bpm == null) null else key to bpm
+        }
+    } catch (e: Exception) { null }
+
     /** Runs the singing engine alone in memory (the lyrics AI is released, other heavy jobs wait). */
     private fun <T> heavy(block: () -> T): T = runBlocking {
         HeavyWork.lock.lock()
@@ -232,6 +242,11 @@ object SingerStudio {
         val vocals = p.newFile("voice"); val music = p.newFile("music")
         split(song, vocals, music, w, 0.8f, 0.97f, cancelled)
         analyze(p, music)
+        // the key and tempo the engine itself planned beat any detector: later edits (new lyrics, sing over) reuse
+        // them, and a wrong key there costs a lot of intelligibility (lab: 0.31 -> 0.60 words with the planned key)
+        plannedMeta(File(w, "ace/song0.json"))?.let { (key, bpm) ->
+            p.update { it.copy(detectedKey = key ?: it.detectedKey, detectedBpm = bpm?.toDouble() ?: it.detectedBpm) }
+        }
         val dur = duration(song)
         p.push(Version(0, "create", music = music.name, vocals = vocals.name, lyrics = lyrics, timing = timing(vocals, lyrics, dur), durationSec = dur))
         w.deleteRecursively()

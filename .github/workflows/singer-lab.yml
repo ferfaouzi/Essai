@@ -21,7 +21,7 @@ jobs:
       ACE_HOST_FLAGS: -march=armv8.2-a+dotprod+fp16
       M: ${{ github.workspace }}/../ace-models
       LAB_ONLY: sing,appreplace
-      LAB_STRENGTHS: "0.45"
+      LAB_STRENGTHS: "0.45" # run 6: planned key vs a detector-confused key
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg clang > /dev/null
