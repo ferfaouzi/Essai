@@ -177,7 +177,7 @@ fun SingerScreen(onOpenRemix: () -> Unit = {}) {
             if (version != null && project != null) {
                 ListenCard(project, vm, busy)
                 if (version.vocals != null || version.op == "import_instrumental") ChangeCard(version.vocals != null, busy, reason == null, vm,
-                    onMagic = { dialog = "magic" }, onRecordTake = { dialog = "record_take" })
+                    onMagic = { dialog = "magic" }, onRecordTake = { dialog = "record_take" }, onOpenRemix = onOpenRemix)
                 if (version.vocals != null) EditorCard(doc, busy, vm)
                 MasterCard(doc, vm)
                 GoldButton(tr("export"), Modifier.testTag("singer_export"), enabled = !busy) { dialog = "export" }
