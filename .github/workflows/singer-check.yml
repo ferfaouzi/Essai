@@ -3,6 +3,9 @@ name: AI Singer - listen to the emulator songs
 # Whisper transcribes the songs the app made on the emulator (release singer-samples) and checks the written words.
 on:
   workflow_dispatch:
+  push:
+    branches: [claude/project-thread-6jrlhb]
+    paths: [.github/workflows/singer-check.yml, tools/ci/singer/check_device.py]
 
 permissions:
   contents: read
