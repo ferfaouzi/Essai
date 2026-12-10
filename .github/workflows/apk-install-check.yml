@@ -13,6 +13,10 @@ jobs:
   install:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [35, 36]
     steps:
       - name: Enable KVM
         run: |
@@ -24,7 +28,7 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           mkdir apks
-          for t in build-30 build-25 build-4; do
+          for t in build-30 build-19; do
             gh release download "$t" -R "${{ github.repository }}" -p AIMusicMaster-Offline-release.apk -O apks/$t.apk
           done
           ls -la apks
@@ -33,11 +37,15 @@ jobs:
             echo "== $f"; $BT/aapt2 dump badging "$f" | grep -E "^package|sdkVersion|native-code" || true
             $BT/apksigner verify --print-certs "$f" | head -3 || echo "apksigner: FAILED"
             unzip -t "$f" > /dev/null && echo "zip: OK" || echo "zip: BROKEN"
+            $BT/aapt2 dump xmltree --file AndroidManifest.xml "$f" > "$f.manifest.txt"
+            unzip -lv "$f" | awk '{print $1, $2, $8}' | sort -k3 > "$f.files.txt"
           done
-      - name: Install on Android 14 emulator
+          echo "=== manifest diff build-19 -> build-30"; diff apks/build-19.apk.manifest.txt apks/build-30.apk.manifest.txt || true
+          echo "=== files diff build-19 -> build-30"; diff apks/build-19.apk.files.txt apks/build-30.apk.files.txt | grep -v "META-INF\|classes\|resources.arsc\|res/" | head -60 || true
+      - name: Install on Android ${{ matrix.api }} emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
           ram-size: 4096M
@@ -46,4 +54,4 @@ jobs:
           script: |
             adb shell getprop ro.product.cpu.abilist
             adb shell df -h /data
-            for t in build-30 build-25 build-4; do echo "== install $t"; adb install -r -t apks/$t.apk 2>&1 | tail -3 || true; adb shell pm list packages | grep aimusic || true; adb uninstall com.aimusicmaster.app.offline || true; done
+            for t in build-30 build-19; do echo "== install $t"; adb install -r -t apks/$t.apk 2>&1 | tail -3 || true; adb shell pm list packages | grep aimusic || true; adb uninstall com.aimusicmaster.app.offline || true; done
