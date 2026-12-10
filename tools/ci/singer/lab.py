@@ -309,6 +309,38 @@ def main():
                            file=str(final))
     safe(replace)
 
+    # 4b. replace exactly like the app does it: which reference (full mix / vocals stem / none), with or without
+    # the planned key + bpm, two seeds; plus a repaint of the whole song as an alternative route
+    def appreplace():
+        if "f" not in st:
+            return
+        orig, ovoc, oacc = st["f"]
+        plan = json.loads((Path(orig).parent / "song0.json").read_text())
+        meta = {k: plan[k] for k in ("keyscale", "bpm") if plan.get(k)}
+        s = strengths[0]
+        variants = [("mixref", str(orig), {}, 7), ("vocref", str(ovoc), {}, 7), ("vocref-meta", str(ovoc), meta, 7),
+                    ("mixref-meta", str(orig), meta, 7), ("noref", None, {}, 7), ("vocref-meta-s11", str(ovoc), meta, 11),
+                    ("mixref-s11", str(orig), {}, 11)]
+        for tag, ref, extra, seed in variants:
+            name = f"app-{tag}"
+            mp3, t = lab.edit(name, "cover-nofsq", orig, CAP_F, L.FR_B, ref=ref, seed=seed,
+                              extra={"audio_cover_strength": s, **extra})
+            voc, acc = lab.separate(mp3)
+            heard = lab.whisper(voc, "fr")
+            lab.record(case=name, seconds=round(t), words_new=lab.word_score(heard, L.FR_B),
+                       words_old=lab.word_score(heard, L.FR_A), key_fit=lab.key_fit(voc, oacc),
+                       accomp_chroma=lab.similarity(acc, oacc)[0], meta=extra, file=str(lab.mix(voc, oacc, lab.out / name / "final.wav")))
+        for tag, ref in (("repaint-mixref", str(orig)), ("repaint-vocref", str(ovoc))):
+            name = f"app-{tag}"
+            mp3, t = lab.edit(name, "repaint", orig, CAP_F, L.FR_B, ref=ref,
+                              extra={"repainting_start": 0.0, "repainting_end": -1, **meta})
+            voc, acc = lab.separate(mp3)
+            heard = lab.whisper(voc, "fr")
+            lab.record(case=name, seconds=round(t), words_new=lab.word_score(heard, L.FR_B),
+                       words_old=lab.word_score(heard, L.FR_A), key_fit=lab.key_fit(voc, oacc),
+                       accomp_chroma=lab.similarity(acc, oacc)[0], file=str(lab.mix(voc, oacc, lab.out / name / "final.wav")))
+    safe(appreplace)
+
     # 5. Magic Replace: one phrase, located by Whisper in the original voice
     def magic():
         if "f" not in st:
