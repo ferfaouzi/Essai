@@ -374,7 +374,7 @@ jobs:
         if: always()
         run: |
           ls singer-device/*.mp3 2>/dev/null || exit 0
-          pip install -q faster-whisper==1.1.1
+          pip install -q faster-whisper==1.1.1 requests
           python tools/ci/singer/check_device.py singer-device | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Publish the songs made on the emulator (for listening)
         if: always()
