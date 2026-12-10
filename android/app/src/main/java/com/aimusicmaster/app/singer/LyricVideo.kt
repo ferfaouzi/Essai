@@ -70,6 +70,8 @@ object LyricVideo {
         var started = false
         val info = MediaCodec.BufferInfo()
         val painter = Painter(title, lines)
+        // frames drawn through a Canvas carry wall-clock times: the video clock is rebuilt from the frame count
+        var outFrames = 0L
 
         fun drain(eos: Boolean) {
             while (true) {
@@ -84,6 +86,8 @@ object LyricVideo {
                         if (info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0) info.size = 0
                         if (info.size > 0 && started) {
                             buf.position(info.offset); buf.limit(info.offset + info.size)
+                            info.presentationTimeUs = outFrames * 1_000_000L / FPS
+                            outFrames++
                             muxer.writeSampleData(videoTrack, buf, info)
                         }
                         enc.releaseOutputBuffer(idx, false)

@@ -171,6 +171,7 @@ fun SingerScreen(onOpenRemix: () -> Unit = {}) {
                     if (instrumentalOnly) SingerWorker.singOver(context, choir = doc.voice.emotions.contains("choir"))
                     else { SingerStudio.newProject(); SingerWorker.create(context, choir = doc.voice.emotions.contains("choir")) }
                 }
+                if (instrumentalOnly) Text(tr("over_help"), style = MaterialTheme.typography.bodySmall, color = Gold)
                 Text(tr("go_create_help"), style = MaterialTheme.typography.bodySmall, color = TextDim)
             }
 

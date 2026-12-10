@@ -48,9 +48,16 @@ object SingerStudio {
 
     enum class Op { CREATE, IMPORT_SONG, IMPORT_INSTRUMENTAL, SING_OVER, REPLACE, SINGER, STYLE, MAGIC, TEMPO, EXPORT, VIDEO, ADD_VOICE }
 
-    /** How closely a cover follows its source (share of the diffusion steps that see it). Tuned in tools/ci/singer. */
-    var COVER_STRENGTH = 1.0
-    var OVER_STRENGTH = 1.0
+    /**
+     * How closely a cover follows its source (share of the diffusion steps that see it). Measured on the ARM lab
+     * (tools/ci/singer, Whisper + Demucs): at 1.0 the old words come back, at 0.2-0.3 the voice drifts off the music;
+     * 0.45 gave the most new words heard (63 %) with the voice in the music's key (fit 0.74 vs 0.69 for the original).
+     */
+    const val COVER_STRENGTH = 0.45
+    /** Singing over an instrumental: best at 0.45 too, but fewer words come out clearly (34 %): shown as experimental. */
+    const val OVER_STRENGTH = 0.45
+    /** Other style, same words: stays close enough for the words, free enough for the new arrangement. */
+    const val STYLE_STRENGTH = 0.35
 
     data class Job(val op: Op, val stage: String = "", val progress: Float = 0f, val etaSec: Int? = null,
                    val startedAt: Long = System.currentTimeMillis())
@@ -347,8 +354,8 @@ object SingerStudio {
         val src = currentMix(p, w)
         val raw = File(w, "style48.wav")
         heavy {
-            ace().edit(AceStep.Edit("cover", src, caption(p), lyrics, language(p), p.doc.seed, refAudio = voiceRef(p),
-                strength = 0.5, bpm = p.doc.detectedBpm.toInt().takeIf { it > 0 }), File(w, "ace"), raw, aceProgress(0f, 0.75f), cancelled)
+            ace().edit(AceStep.Edit("cover-nofsq", src, caption(p), lyrics, language(p), p.doc.seed, refAudio = voiceRef(p),
+                strength = STYLE_STRENGTH, bpm = p.doc.detectedBpm.toInt().takeIf { it > 0 }), File(w, "ace"), raw, aceProgress(0f, 0.75f), cancelled)
         }
         val res = File(w, "style.wav"); to44(raw, res, w)
         val vocals = p.newFile("voice"); val music = p.newFile("music")

@@ -3,11 +3,9 @@ name: AI Singer lab
 # Real ACE-Step 1.5 engine (the app's build and models, A15 instruction set) on an ARM runner: lyrics -> singing,
 # voice reference, singing over an instrumental, replace lyrics keeping the music, Magic Replace of one phrase.
 # Measured with Demucs (voice / music split) and Whisper (which words are sung); files published for listening.
+# Runs by hand (Actions -> AI Singer lab -> Run workflow): about one hour on the ARM runner.
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-6jrlhb]
-    paths: [tools/ci/singer/**, .github/workflows/singer-lab.yml]
 
 permissions:
   contents: write

@@ -367,6 +367,15 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none -no-snapshot
           working-directory: android
           script: bash ../tools/ci/singer-e2e.sh ../singer-device
+      - uses: actions/setup-python@v5
+        if: always()
+        with: { python-version: "3.11" }
+      - name: Listen to the app's songs (Whisper) - are the written words sung?
+        if: always()
+        run: |
+          ls singer-device/*.mp3 2>/dev/null || exit 0
+          pip install -q faster-whisper==1.1.1
+          python tools/ci/singer/check_device.py singer-device | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Publish the songs made on the emulator (for listening)
         if: always()
         env: { GH_TOKEN: "${{ github.token }}" }
