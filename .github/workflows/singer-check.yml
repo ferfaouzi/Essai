@@ -1,0 +1,24 @@
+name: AI Singer - listen to the emulator songs
+
+# Whisper transcribes the songs the app made on the emulator (release singer-samples) and checks the written words.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-6jrlhb]
+    paths: [.github/workflows/singer-check.yml, tools/ci/singer/check_device.py]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -q faster-whisper==1.1.1 requests
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir s && gh release download singer-samples -D s -p 'singer-*.mp3' -p 'singer-device-report.txt'
+          python tools/ci/singer/check_device.py s | tee -a "$GITHUB_STEP_SUMMARY"

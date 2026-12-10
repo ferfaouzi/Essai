@@ -304,7 +304,7 @@
     <string name="job_remaining">يبقى حوالي %1$s</string>
 
     <!-- remix studio -->
-    <string name="tab_remix">ريمكس</string>
+    <string name="tab_remix">استوديو الذكاء</string>
     <string name="remix_title">استوديو الريمكس</string>
     <string name="remix_subtitle">استورد أغنية، افصل المسارات، غيّر الآلات، صدّر. كل شيء يتم على الهاتف.</string>
     <string name="remix_engine_missing">محرك الريمكس غير موجود في هذه النسخة من التطبيق.</string>
@@ -401,4 +401,5 @@
     <string name="timbre_bendir">بندير</string>
     <string name="timbre_acoustic_kit">طبول أكوستيك</string>
     <string name="timbre_electronic_kit">طبول إلكترونية</string>
+    <string name="singer_notif">الغناء بالذكاء</string>
 </resources>

@@ -304,7 +304,7 @@
     <string name="job_remaining">reste environ %1$s</string>
 
     <!-- remix studio -->
-    <string name="tab_remix">Remix</string>
+    <string name="tab_remix">Studio IA</string>
     <string name="remix_title">Studio Remix</string>
     <string name="remix_subtitle">Importez une chanson, séparez les pistes, changez les instruments, exportez. Tout se fait sur le téléphone.</string>
     <string name="remix_engine_missing">Le moteur du studio remix est absent de cette version de l\'application.</string>
@@ -401,4 +401,5 @@
     <string name="timbre_bendir">Bendir</string>
     <string name="timbre_acoustic_kit">Batterie acoustique</string>
     <string name="timbre_electronic_kit">Batterie électronique</string>
+    <string name="singer_notif">Chant IA</string>
 </resources>

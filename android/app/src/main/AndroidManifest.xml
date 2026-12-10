@@ -10,6 +10,8 @@
     <!-- standalone mode: song generation runs on the phone in a foreground worker -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- AI Singer: record your own voice (My voices) or a sung take; asked only when the user taps Record -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <!-- Android 11+: lets the app find the phone's text-to-speech engine (voice reading the lyrics). -->
     <queries>

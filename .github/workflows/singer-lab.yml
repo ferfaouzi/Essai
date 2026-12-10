@@ -1,0 +1,70 @@
+name: AI Singer lab
+
+# Real ACE-Step 1.5 engine (the app's build and models, A15 instruction set) on an ARM runner: lyrics -> singing,
+# voice reference, singing over an instrumental, replace lyrics keeping the music, Magic Replace of one phrase.
+# Measured with Demucs (voice / music split) and Whisper (which words are sung); files published for listening.
+# About one hour on the ARM runner: runs when this file changes (or by hand once merged into the default branch).
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-6jrlhb]
+    paths: [.github/workflows/singer-lab.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  lab:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 300
+    env:
+      ACE_HOST_FLAGS: -march=armv8.2-a+dotprod+fp16
+      M: ${{ github.workspace }}/../ace-models
+      LAB_ONLY: sing,appreplace
+      LAB_STRENGTHS: "0.45" # run 6: planned key vs a detector-confused key
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg clang > /dev/null
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Analysis tools (Demucs, Whisper, librosa)
+        run: |
+          pip install -q torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q demucs==4.0.1 faster-whisper==1.1.1 librosa==0.10.2.post1 soundfile numpy==1.26.4
+      - uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/../ace-models
+          key: ace-step-1.5-models-v1
+      - run: bash tools/ci/fetch-ace-models.sh "$M"
+      - name: Base DiT for the lego case (optional)
+        run: |
+          curl -fsSL https://huggingface.co/api/models/Serveurperso/ACE-Step-1.5-GGUF/tree/main | python3 -c "import sys,json; [print(f['path'], f.get('size')) for f in json.load(sys.stdin)]"
+          f=acestep-v15-base-Q4_K_M.gguf
+          [ -s "$M/$f" ] || curl -fL --retry 4 -o "$M/$f" "https://huggingface.co/Serveurperso/ACE-Step-1.5-GGUF/resolve/main/$f" || rm -f "$M/$f"
+          ls -la "$M"
+      - name: Build the engine (same patches as the app)
+        run: bash tools/ci/build-acestep.sh "$RUNNER_TEMP/opt" host
+      - name: Lab
+        run: python tools/ci/singer/lab.py --bin "$RUNNER_TEMP/opt/host-bin" --models "$M" --out lab-out --threads 4 --only "${LAB_ONLY:-}" --strengths "${LAB_STRENGTHS:-1.0,0.6}" --base-model "$([ -s "$M/acestep-v15-base-Q4_K_M.gguf" ] && echo acestep-v15-base-Q4_K_M.gguf)" | tee lab-out.log; cat lab-out/report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish the files (for listening)
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p pub
+          for d in lab-out/*/; do n=$(basename "$d")
+            [ -f "$d/final.mp3" ] && cp "$d/final.mp3" "pub/$n.mp3" && continue
+            for f in "$d"song00.mp3 "$d"edit0.mp3; do [ -f "$f" ] && cp "$f" "pub/$n.mp3"; done
+          done
+          cp lab-out/report.md lab-out/results.jsonl pub/ 2>/dev/null || true
+          ls pub
+          tag=singer-lab-${{ github.run_number }}
+          gh release create "$tag" --prerelease --title "AI Singer lab ${{ github.run_number }}" --notes "Files made by tools/ci/singer/lab.py" pub/*
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: singer-lab
+          path: |
+            lab-out/**/*.json
+            lab-out/**/run.log
+            lab-out/report.md
+            lab-out/results.jsonl

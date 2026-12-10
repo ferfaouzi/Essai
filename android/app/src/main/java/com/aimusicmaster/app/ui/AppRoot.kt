@@ -163,7 +163,7 @@ fun AppRoot(player: PlayerConnection, openSongRequest: String?, onOpenSongHandle
                     RhythmScreen(tracker, onOpenSong = { nav.navigate(Routes.song(it)) })
                 }
                 composable(Routes.REMIX) {
-                    RemixScreen()
+                    com.aimusicmaster.app.ui.singer.StudioTabs()
                 }
                 composable(Routes.ASSISTANT) {
                     AssistantScreen(onGenerate = {
