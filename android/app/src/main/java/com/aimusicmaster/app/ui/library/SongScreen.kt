@@ -84,6 +84,11 @@ import com.aimusicmaster.app.util.formatDuration
 import com.aimusicmaster.app.work.DownloadWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.ui.platform.LocalConfiguration
+import com.aimusicmaster.app.library.SongLibrary
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -108,6 +113,23 @@ fun SongScreen(
     var showRename by remember { mutableStateOf(false) }
     var showDelete by remember { mutableStateOf(false) }
     var showExtend by remember { mutableStateOf(false) }
+    var showMp3 by remember { mutableStateOf(false) }
+    var exporting by remember { mutableStateOf(false) }
+    val lang = LocalConfiguration.current.locales[0].language
+    fun runExport(format: String, kbps: Int) {
+        val id = song?.id ?: return
+        exporting = true
+        info = LibraryText.get(lang, "exporting")
+        scope.launch {
+            try {
+                val name = withContext(Dispatchers.IO) { SongLibrary.export(context, id, format, kbps) }
+                info = LibraryText.get(lang, if (format == "txt") "exported_txt" else "exported_audio", name)
+            } catch (e: Exception) {
+                info = LibraryText.get(lang, "export_failed", e.message ?: e.javaClass.simpleName)
+            }
+            exporting = false
+        }
+    }
 
     LaunchedEffect(songId) {
         repo.song(songId).onSuccess { song = it }.onFailure { error = (it as? ApiException)?.code ?: "unknown" }
@@ -159,20 +181,40 @@ fun SongScreen(
             JobCards(jobs.filter { it.job.isActive || it.job.songId != null }.take(3), tracker::cancel, tracker::dismiss, onOpenSong)
 
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Action(Icons.Filled.Autorenew, stringResource(R.string.regenerate)) {
-                    askNotifications()
-                    tracker.launch(s.title + " (v2)") { repo.regenerate(s.id) }
+                // new version / extension exist for Studio and Rhythm songs (Chant IA songs are edited in Chant IA)
+                if (s.source.isEmpty() || s.source == "studio" || s.source == "rhythm") {
+                    Action(Icons.Filled.Autorenew, stringResource(R.string.regenerate)) {
+                        askNotifications()
+                        tracker.launch(s.title + " (v2)") { repo.regenerate(s.id) }
+                    }
+                    Action(Icons.Filled.UnfoldMore, stringResource(R.string.extend)) { showExtend = true }
                 }
-                Action(Icons.Filled.UnfoldMore, stringResource(R.string.extend)) { showExtend = true }
-                Action(Icons.Filled.Download, stringResource(if (s.audioUrl.endsWith(".m4a")) R.string.download_m4a else R.string.download_mp3)) {
-                    askNotifications()
-                    DownloadWorker.enqueue(context, repo.audioUrl(s, "mp3"), s.title, "mp3")
-                    info = context.getString(R.string.download_started)
-                }
-                Action(Icons.Filled.Download, stringResource(R.string.download_wav)) {
-                    askNotifications()
-                    DownloadWorker.enqueue(context, repo.audioUrl(s, "wav"), s.title, "wav")
-                    info = context.getString(R.string.download_started)
+                if (repo.isLocal) {
+                    // real files made on the phone: MP3 at the chosen quality, WAV, lyrics as text
+                    Action(Icons.Filled.Download, ltr("export_mp3")) { if (!exporting) showMp3 = true }
+                    Action(Icons.Filled.Download, ltr("export_wav")) { if (!exporting) runExport("wav", 0) }
+                    Action(Icons.Filled.Description, ltr("export_txt")) {
+                        if (s.lyrics.isBlank()) info = LibraryText.get(lang, "no_lyrics") else if (!exporting) runExport("txt", 0)
+                    }
+                    Action(Icons.Filled.ContentCopy, ltr("duplicate")) {
+                        scope.launch {
+                            try {
+                                withContext(Dispatchers.IO) { SongLibrary.duplicate(context, s.id, LibraryText.get(lang, "copy_suffix")) }
+                                info = LibraryText.get(lang, "duplicated")
+                            } catch (e: Exception) { error = e.message ?: "unknown" }
+                        }
+                    }
+                } else {
+                    Action(Icons.Filled.Download, stringResource(if (s.audioUrl.endsWith(".m4a")) R.string.download_m4a else R.string.download_mp3)) {
+                        askNotifications()
+                        DownloadWorker.enqueue(context, repo.audioUrl(s, "mp3"), s.title, "mp3")
+                        info = context.getString(R.string.download_started)
+                    }
+                    Action(Icons.Filled.Download, stringResource(R.string.download_wav)) {
+                        askNotifications()
+                        DownloadWorker.enqueue(context, repo.audioUrl(s, "wav"), s.title, "wav")
+                        info = context.getString(R.string.download_started)
+                    }
                 }
                 Action(Icons.Filled.Share, stringResource(if (sharing) R.string.preparing else R.string.share)) {
                     if (!sharing) {
@@ -236,7 +278,7 @@ fun SongScreen(
         AlertDialog(
             onDismissRequest = { showDelete = false },
             title = { Text(stringResource(R.string.delete_song_q)) },
-            text = { Text(s.title) },
+            text = { Column { Text(s.title); if (repo.isLocal) Text(ltr("delete_help"), color = TextDim, style = MaterialTheme.typography.bodySmall) } },
             confirmButton = {
                 TextButton(onClick = {
                     showDelete = false
@@ -247,6 +289,21 @@ fun SongScreen(
                 }) { Text(stringResource(R.string.delete), color = ErrorRed) }
             },
             dismissButton = { TextButton(onClick = { showDelete = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+    if (showMp3) {
+        AlertDialog(
+            onDismissRequest = { showMp3 = false },
+            title = { Text(ltr("export_quality")) },
+            text = {
+                Column {
+                    listOf(128, 192, 256, 320).forEach { k ->
+                        TextButton(onClick = { showMp3 = false; runExport("mp3", k) }, modifier = Modifier.fillMaxWidth()) { Text("MP3 $k kbps") }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { showMp3 = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
     if (showExtend) {

@@ -50,6 +50,10 @@ data class LocalSong(
     val voice: String = "",
     val favorite: Boolean = false,
     val createdAt: String = Instant.now().toString(),
+    /** Where the song was made: studio | rhythm | singer | remix | restored ("" = older songs, read from settings). */
+    val source: String = "",
+    /** Name of its safety copy in Documents/AI Music Master/Bibliothèque (kept after uninstalling the app). */
+    val backupName: String? = null,
 )
 
 /** On-device database for standalone mode: small JSON files, written atomically, guarded by one lock. */
@@ -62,16 +66,32 @@ class LocalStore(context: Context) {
     private val draftsFile = File(root, "drafts.json")
     private val lock = Any()
 
-    private fun <T> read(file: File, ser: kotlinx.serialization.KSerializer<List<T>>): List<T> = try {
-        if (file.exists()) AppJson.decodeFromString(ser, file.readText()) else emptyList()
-    } catch (e: Exception) {
-        emptyList()
+    /**
+     * Reads a list. A damaged file is never treated as "empty" (the next save would then erase every song): the
+     * previous good copy (.bak) is used, and the damaged file is kept aside for inspection.
+     */
+    private fun <T> read(file: File, ser: kotlinx.serialization.KSerializer<List<T>>): List<T> {
+        val bak = File(file.parentFile, file.name + ".bak")
+        if (file.exists()) {
+            try {
+                return AppJson.decodeFromString(ser, file.readText())
+            } catch (e: Exception) {
+                android.util.Log.e("LocalStore", "damaged ${file.name}, using the backup", e)
+                file.copyTo(File(file.parentFile, file.name + ".damaged-" + System.currentTimeMillis()), overwrite = true)
+            }
+        }
+        return try {
+            if (bak.exists()) AppJson.decodeFromString(ser, bak.readText()) else emptyList()
+        } catch (e: Exception) {
+            emptyList()
+        }
     }
 
     private fun <T> write(file: File, ser: kotlinx.serialization.KSerializer<List<T>>, items: List<T>) {
         val tmp = File(file.parentFile, file.name + ".tmp")
         tmp.writeText(AppJson.encodeToString(ser, items))
-        tmp.renameTo(file)
+        if (file.exists()) file.copyTo(File(file.parentFile, file.name + ".bak"), overwrite = true)
+        if (!tmp.renameTo(file)) { tmp.copyTo(file, overwrite = true); tmp.delete() }
     }
 
     private val songSer = ListSerializer(LocalSong.serializer())

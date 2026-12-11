@@ -263,7 +263,7 @@ fun CoverImage(url: String, modifier: Modifier = Modifier, corner: Dp = 14.dp) {
 }
 
 @Composable
-fun SongCard(song: SongDto, isPlaying: Boolean, onOpen: () -> Unit, onPlay: () -> Unit, modifier: Modifier = Modifier) {
+fun SongCard(song: SongDto, isPlaying: Boolean, onOpen: () -> Unit, onPlay: () -> Unit, modifier: Modifier = Modifier, meta: String? = null) {
     Row(
         modifier
             .fillMaxWidth()
@@ -281,7 +281,8 @@ fun SongCard(song: SongDto, isPlaying: Boolean, onOpen: () -> Unit, onPlay: () -
                 if (song.favorite) Icon(Icons.Filled.Star, null, tint = Gold, modifier = Modifier.padding(start = 4.dp).size(16.dp))
             }
             Text(song.style, style = MaterialTheme.typography.bodySmall, color = TextDim, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(formatDuration(song.durationMs), style = MaterialTheme.typography.labelSmall, color = Gold)
+            Text(if (meta.isNullOrEmpty()) formatDuration(song.durationMs) else formatDuration(song.durationMs) + " · " + meta,
+                style = MaterialTheme.typography.labelSmall, color = Gold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         IconButton(onClick = onPlay) {
             Icon(

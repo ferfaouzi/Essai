@@ -43,6 +43,17 @@ class SingerDeviceTest {
         InstrumentationRegistry.getInstrumentation().sendStatus(0, Bundle().apply { putString("stream", "[singer] $s\n") })
     }
 
+    private fun backupExists(base: String): Boolean {
+        val uri = android.provider.MediaStore.Files.getContentUri(android.provider.MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        ctx.contentResolver.query(uri, arrayOf(android.provider.MediaStore.MediaColumns.DISPLAY_NAME),
+            "${android.provider.MediaStore.MediaColumns.DISPLAY_NAME} LIKE ?", arrayOf("$base.%"), null)?.use { c ->
+            val names = generateSequence { if (c.moveToNext()) c.getString(0) else null }.toList()
+            log("backup files: $names")
+            return names.any { it.endsWith(".json") } && names.any { it.endsWith(".mp3") }
+        }
+        return false
+    }
+
     private fun out(name: String) = File(ctx.getExternalFilesDir(null), name)
 
     private fun timed(what: String, block: () -> Unit): Long {
@@ -109,6 +120,20 @@ class SingerDeviceTest {
         assertEquals(6, v1.timing.size)
         SingerStudio.export(ctx, "final", 320, never).file.copyTo(out("singer-1-chanson.mp3"), true)
 
+        // 1b) the song is saved in the Library (MP3 + safety copy in Documents) exactly as the worker does it
+        val store = App.instance.local.store
+        val singerSongsBefore = store.songs().count { it.source == "singer" }
+        SingerStudio.saveToLibrary(ctx)
+        val libId = SingerStudio.state.value.project!!.doc.libraryId
+        assertTrue("library id stored in the project", libId != null)
+        val entry = store.song(libId!!)!!
+        log("library entry ${entry.title} ${entry.durationMs} ms ${entry.audioFile} backup=${entry.backupName}")
+        assertEquals("singer", entry.source)
+        assertTrue(entry.audioFile.endsWith(".mp3") && File(entry.audioFile).length() > 50_000)
+        assertEquals(v1.durationSec * 1000, entry.durationMs.toDouble(), 1500.0)
+        assertTrue("safety copy in Documents", entry.backupName != null && backupExists(entry.backupName!!))
+        assertEquals(singerSongsBefore + 1, store.songs().count { it.source == "singer" })
+
         // 2) Magic Replace: the chorus' first line gets new words, the rest stays
         val line = v1.timing[4]
         val t0 = (line.start - 0.15).coerceAtLeast(0.0); val t1 = line.end + 0.15
@@ -116,6 +141,13 @@ class SingerDeviceTest {
         timed("magic replace %.1f-%.1f s".format(t0, t1)) { SingerStudio.magic("lyrics", t0, t1, newLyrics, never) }
         val v2 = p.version!!
         assertEquals("magic_lyrics", v2.op)
+        // a new version updates the same Library song (no duplicate), with the new audio
+        SingerStudio.saveToLibrary(ctx)
+        assertEquals(libId, SingerStudio.state.value.project!!.doc.libraryId)
+        assertEquals(singerSongsBefore + 1, store.songs().count { it.source == "singer" })
+        val entry2 = store.song(libId)!!
+        assertTrue("audio replaced", entry2.audioFile != entry.audioFile && File(entry2.audioFile).exists() && !File(entry.audioFile).exists())
+        assertTrue(backupExists(entry2.backupName!!))
         assertEquals("music untouched", v1.music, v2.music)
         val before = maxDiff(p.file(v1.vocals), p.file(v2.vocals!!), 0.0, (t0 - 0.2).coerceAtLeast(0.01))
         val after = maxDiff(p.file(v1.vocals), p.file(v2.vocals), t1 + 0.2, v1.durationSec)

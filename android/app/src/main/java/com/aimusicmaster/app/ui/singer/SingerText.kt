@@ -195,6 +195,7 @@ object SingerText {
         "stage_export" to Triple("préparation", "preparing", "تحضير"),
         "stage_import" to Triple("lecture du fichier", "reading the file", "قراءة الملف"),
         "stage_tempo" to Triple("étirement temporel", "time stretching", "تمديد الزمن"),
+        "stage_library" to Triple("enregistrement dans la Bibliothèque", "saving to the Library", "الحفظ في المكتبة"),
         "export" to Triple("Exporter", "Export", "تصدير"),
         "export_what" to Triple("Quoi ?", "What?", "ماذا؟"),
         "export_final" to Triple("Chanson finale", "Final song", "الأغنية النهائية"),

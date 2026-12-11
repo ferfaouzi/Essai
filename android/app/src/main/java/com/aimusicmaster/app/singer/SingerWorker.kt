@@ -74,6 +74,7 @@ class SingerWorker(context: Context, params: WorkerParameters) : CoroutineWorker
                         SingerStudio.Op.ADD_VOICE -> SingerStudio.addVoice(d.getString(KEY_URI)?.let { Uri.parse(it) },
                             d.getString(KEY_FILE)?.let { File(it) }, d.getString(KEY_TEXT) ?: "", d.getString(KEY_CONSENT) ?: "", cancelled)
                     }
+                    if (op in LIBRARY_OPS) SingerStudio.saveToLibrary(ctx)
                 }
                 Result.success()
             } catch (e: Exception) {
@@ -95,6 +96,9 @@ class SingerWorker(context: Context, params: WorkerParameters) : CoroutineWorker
     }
 
     companion object {
+        /** Operations that make a new sung version: the result goes to the Library automatically. */
+        private val LIBRARY_OPS = setOf(SingerStudio.Op.CREATE, SingerStudio.Op.SING_OVER, SingerStudio.Op.REPLACE,
+            SingerStudio.Op.SINGER, SingerStudio.Op.STYLE, SingerStudio.Op.MAGIC, SingerStudio.Op.TEMPO)
         private const val NAME = "singer-studio"
         private const val KEY_OP = "op"
         private const val KEY_URI = "uri"

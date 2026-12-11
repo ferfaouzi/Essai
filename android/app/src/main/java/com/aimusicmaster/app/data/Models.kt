@@ -90,6 +90,8 @@ data class SongDto(
     val coverUrl: String,
     /** Offline edition only: voice reading the lyrics, or "!reason" when the phone had none. */
     val voice: String = "",
+    /** Where it was made: studio | rhythm | singer | remix | restored. */
+    val source: String = "",
 )
 
 @Serializable
