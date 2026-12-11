@@ -18,6 +18,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import com.aimusicmaster.app.ui.library.ltr
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.aimusicmaster.app.R
@@ -43,6 +46,22 @@ fun AceEngineCard() {
         reason = withContext(Dispatchers.IO) { ace.refreshState(); ace.unavailableReason() }
     }
     fun size(b: Long) = Formatter.formatShortFileSize(context, b)
+    var askDelete by remember { mutableStateOf(false) }
+    if (askDelete) {
+        // 3.3 GB to download again: never deleted without a confirmation
+        val bytes = remember { ace.dir.walk().filter { it.isFile }.sumOf { it.length() } }
+        AlertDialog(
+            onDismissRequest = { askDelete = false },
+            title = { Text(ltr("ace_delete_q")) },
+            text = { Text(ltr("ace_delete_text", size(bytes))) },
+            confirmButton = {
+                TextButton(onClick = { askDelete = false; ace.deleteModels(); reason = "models_missing" }) {
+                    Text(stringResource(R.string.ace_delete), color = ErrorRed)
+                }
+            },
+            dismissButton = { TextButton(onClick = { askDelete = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
     PremiumCard {
         SectionTitle(stringResource(R.string.ace_title))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -52,7 +71,7 @@ fun AceEngineCard() {
                 reason == "not_enough_ram" -> Text(stringResource(R.string.ace_low_ram), color = ErrorRed)
                 reason == null || st.installed -> {
                     Text(stringResource(R.string.ace_ready), color = Gold, modifier = Modifier.testTag("ace_ready"))
-                    OutlinedButton(onClick = { ace.deleteModels(); reason = "models_missing" }) {
+                    OutlinedButton(onClick = { askDelete = true }) {
                         Text(stringResource(R.string.ace_delete))
                     }
                 }

@@ -165,6 +165,13 @@ object RemixStudio {
         val shownName = file.name.removePrefix("remix-")
         val uri = saveToMusic(ctx, file, shownName, mime)
         val e = Export(shownName, uri, file, mime)
+        if (kind == MixKind.FINAL) {
+            // the finished remix also goes to the Library (a failure there does not fail the export)
+            try {
+                com.aimusicmaster.app.library.SongLibrary.saveAudio(ctx, file, null, p.title.ifBlank { "Remix" } + " (remix)", "",
+                    "Remix", "", instrumental = false, provider = "remix", source = "remix")
+            } catch (ex: Exception) { android.util.Log.w("RemixStudio", "library save failed", ex) }
+        }
         _state.update { it.copy(lastExport = e) }
         return e
     }

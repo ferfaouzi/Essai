@@ -111,8 +111,8 @@ def test_health_and_catalog(client):
     assert client.get("/health").json()["status"] == "ok"
     cat = client.get("/v1/catalog").json()
     ids = {s["id"] for s in cat["styles"]}
-    for required in ["mezoued", "rkrouki", "gasba", "stambali", "tunisian_chaabi", "tunisian_rap", "tunisian_pop",
-                     "rai", "rai_sentimental", "chaoui", "kabyle", "algerian_chaabi", "moroccan_chaabi", "gnawa",
+    for required in ["mezoued", "rkrouki", "gasba", "stambali", "tunisian_chaabi", "tunisian_rap", "tunisian_pop", "saliha",
+                     "rai", "rai_sentimental", "rai_modern", "chaoui", "kabyle", "algerian_chaabi", "moroccan_chaabi", "gnawa",
                      "aita", "moroccan_pop", "egyptian_pop", "lebanese_pop", "khaliji", "tarab", "pop", "rock", "rap",
                      "rnb", "jazz", "blues", "reggae", "afrobeat", "edm", "house", "techno", "classical", "cinematic"]:
         assert required in ids

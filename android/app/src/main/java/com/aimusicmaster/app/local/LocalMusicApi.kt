@@ -138,11 +138,13 @@ class LocalMusicApi(private val context: Context, private val engine: LocalEngin
         val s = store.updateSong(id) { cur ->
             cur.copy(title = body.title?.trim()?.ifEmpty { null } ?: cur.title, favorite = body.favorite ?: cur.favorite)
         } ?: throw ApiException("song_not_found", 404)
-        engine.toDto(s)
+        // the safety copy carries the name: rewrite it after a rename
+        if (body.title != null) com.aimusicmaster.app.library.SongLibrary.backupQuietly(context, s)
+        engine.toDto(store.song(id) ?: s)
     }
 
     override suspend fun deleteSong(id: String): Response<Unit> = withContext(Dispatchers.IO) {
-        localSong(id)
+        com.aimusicmaster.app.library.SongLibrary.removeBackup(context, localSong(id))
         store.deleteSong(id)
         Response.success(Unit)
     }

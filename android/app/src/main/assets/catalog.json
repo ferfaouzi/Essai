@@ -99,6 +99,20 @@
    "descriptor": "modern Tunisian pop: polished pop production, darbouka layered with modern drums, synth pads, oud hooks, catchy Derja chorus"
   },
   {
+   "id": "saliha",
+   "region": "tunisia",
+   "names": {
+    "ar": "صالحي",
+    "fr": "Saliha / folklore tunisien",
+    "en": "Saliha (Tunisian folk)"
+   },
+   "bpm": [
+    100,
+    126
+   ],
+   "descriptor": "Tunisian saliha folklore: gasba reed flute and zokra, bendir frame drums, galloping 6/8 rural Bedouin rhythm, call-and-response vocals"
+  },
+  {
    "id": "rai",
    "region": "algeria",
    "names": {
@@ -125,6 +139,20 @@
     104
    ],
    "descriptor": "sentimental rai: slower rai groove, lush synth strings, saxophone or accordion answers, heartbroken vocals"
+  },
+  {
+   "id": "rai_modern",
+   "region": "algeria",
+   "names": {
+    "ar": "راي عصري",
+    "fr": "Raï moderne",
+    "en": "Modern Rai"
+   },
+   "bpm": [
+    100,
+    124
+   ],
+   "descriptor": "modern rai: club drums and 808 bass under the rai groove, autotuned hooks, synth leads, accordion and darbouka accents"
   },
   {
    "id": "chaoui",

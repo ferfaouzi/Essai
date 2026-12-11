@@ -50,6 +50,7 @@ data class SingerDoc(
     val detectedKey: String? = null,
     val versions: List<Version> = emptyList(),
     val current: Int = -1,                      // index in versions (undo / redo move it)
+    val libraryId: String? = null,              // this song in the Library (updated after each new version)
 )
 
 /**

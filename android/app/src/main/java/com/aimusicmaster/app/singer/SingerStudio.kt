@@ -122,6 +122,28 @@ object SingerStudio {
         _state.update { it.copy(project = p, version = it.version + 1, lastExport = null) }
     }
 
+    /**
+     * Saves the current version (mastered mix) in the Library: the first time a new song, afterwards the same song is
+     * updated, so "Nouveau projet" never loses it. A failure here never fails the singing itself.
+     */
+    fun saveToLibrary(ctx: Context) {
+        try {
+            val p = project()
+            val v = p.version ?: return
+            progress(0.99f, "library")
+            val mix = preview(ctx, mastered = true) ?: return
+            val doc = p.doc
+            val title = doc.title.ifBlank { com.aimusicmaster.app.library.core.LibraryQuery.titleFromLyrics(v.lyrics.ifBlank { doc.lyrics }, "Chanson IA") }
+            val style = doc.styles.mapNotNull { SingerStyles.byId[it]?.id?.replaceFirstChar { c -> c.uppercase() } }.joinToString(" + ")
+                .ifEmpty { doc.source ?: "" }
+            val id = com.aimusicmaster.app.library.SongLibrary.saveAudio(ctx, mix, doc.libraryId, title, v.lyrics.ifBlank { doc.lyrics },
+                style, doc.language, instrumental = v.vocals == null, provider = AceStep.PROVIDER, source = "singer")
+            if (doc.libraryId != id) p.update { it.copy(libraryId = id) }
+        } catch (e: Exception) {
+            android.util.Log.w("SingerStudio", "library save failed", e)
+        }
+    }
+
     // ---------------- helpers ----------------
 
     /** Any audio (MP3, WAV, M4A...) or a 48 kHz engine WAV -> 44.1 kHz stereo WAV. */

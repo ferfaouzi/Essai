@@ -83,6 +83,7 @@ class LocalEngine(private val context: Context, baseHttp: OkHttpClient) {
         durationMs = s.durationMs, sampleRate = s.sampleRate, channels = s.channels, bitrate = s.bitrate,
         waveform = s.waveform, provider = s.provider, favorite = s.favorite, createdAt = s.createdAt,
         audioUrl = "file://" + s.audioFile, coverUrl = "file://" + s.coverFile, voice = s.voice,
+        source = s.source.ifEmpty { if (s.settings["rhythm"] != null) "rhythm" else "studio" },
     )
 
     fun requireMusicKey() {
@@ -432,7 +433,8 @@ class LocalEngine(private val context: Context, baseHttp: OkHttpClient) {
             generationPrompt = prompt, language = language, instrumental = instrumental, settings = settings,
             audioFile = audio.absolutePath, coverFile = cover.absolutePath, durationMs = info.durationMs,
             sampleRate = info.sampleRate, channels = info.channels, bitrate = info.bitrate, waveform = wf, provider = jobProviders.remove(jobId) ?: provider,
-            voice = jobVoices.remove(jobId) ?: ""))
+            voice = jobVoices.remove(jobId) ?: "", source = if (settings["rhythm"] != null) "rhythm" else "studio"))
+        store.song(id)?.let { com.aimusicmaster.app.library.SongLibrary.backupQuietly(context, it) }
         return id
     }
 
