@@ -134,6 +134,22 @@ class SingerDeviceTest {
         assertTrue("safety copy in Documents", entry.backupName != null && backupExists(entry.backupName!!))
         assertEquals(singerSongsBefore + 1, store.songs().count { it.source == "singer" })
 
+        // 1c) full backup (.zip) and restore bring the song back exactly; storage figures are real
+        val zip = java.io.ByteArrayOutputStream()
+        val nSongs = com.aimusicmaster.app.library.DataManager.backup(ctx, zip)
+        assertTrue(nSongs >= 1 && zip.size() > 50_000)
+        store.deleteSong(libId)
+        assertNull(store.song(libId))
+        val rr = com.aimusicmaster.app.library.DataManager.restore(ctx, java.io.ByteArrayInputStream(zip.toByteArray()))
+        log("backup zip ${zip.size()} bytes, restore: $rr")
+        assertTrue(rr.added >= 1)
+        val back = store.song(libId)!!
+        assertEquals(entry.title, back.title); assertEquals(entry.durationMs, back.durationMs)
+        assertEquals(File(entry.audioFile).name, File(back.audioFile).name); assertTrue(File(back.audioFile).length() > 50_000)
+        val usage = com.aimusicmaster.app.library.DataManager.usage(ctx)
+        log("storage: $usage")
+        assertTrue(usage.songs > 50_000 && usage.singingEngine > 1_000_000_000L)
+
         // 2) Magic Replace: the chorus' first line gets new words, the rest stays
         val line = v1.timing[4]
         val t0 = (line.start - 0.15).coerceAtLeast(0.0); val t1 = line.end + 0.15

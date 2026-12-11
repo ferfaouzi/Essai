@@ -71,12 +71,14 @@ fun SettingsScreen(onLoggedOut: () -> Unit) {
             if (BuildConfig.OFFLINE) {
                 AceEngineCard()
                 OfflineEngineCard()
+                StorageCard()
                 PremiumCard {
                     SectionTitle(stringResource(R.string.my_data))
                     TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.delete_offline_data), color = ErrorRed) }
                 }
             } else if (local) {
                 StandaloneKeysCard()
+                StorageCard()
                 PremiumCard {
                     SectionTitle(stringResource(R.string.account))
                     OutlinedButton(onClick = { scope.launch { app.repo.logout(); onLoggedOut() } }) {
