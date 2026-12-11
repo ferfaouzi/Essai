@@ -27,6 +27,9 @@ STYLES: list[dict] = [
     {"id": "tunisian_pop", "region": "tunisia", "names": {"ar": "بوب تونسي", "fr": "Pop tunisienne", "en": "Tunisian Pop"},
      "bpm": [96, 122], "descriptor": "modern Tunisian pop: polished pop production, darbouka layered with modern "
      "drums, synth pads, oud hooks, catchy Derja chorus"},
+    {"id": "saliha", "region": "tunisia", "names": {"ar": "صالحي", "fr": "Saliha / folklore tunisien", "en": "Saliha (Tunisian folk)"},
+     "bpm": [100, 126], "descriptor": "Tunisian saliha folklore: gasba reed flute and zokra, bendir frame drums, "
+     "galloping 6/8 rural Bedouin rhythm, call-and-response vocals"},
     # ---------------- ALGERIA ----------------
     {"id": "rai", "region": "algeria", "names": {"ar": "راي", "fr": "Raï (Cheb)", "en": "Cheb Rai"},
      "bpm": [100, 120], "descriptor": "Algerian Cheb rai: synth leads, accordion, derbouka and drum machine, "
@@ -34,6 +37,9 @@ STYLES: list[dict] = [
     {"id": "rai_sentimental", "region": "algeria", "names": {"ar": "راي عاطفي", "fr": "Raï sentimental", "en": "Rai Sentimental"},
      "bpm": [84, 104], "descriptor": "sentimental rai: slower rai groove, lush synth strings, saxophone or "
      "accordion answers, heartbroken vocals"},
+    {"id": "rai_modern", "region": "algeria", "names": {"ar": "راي عصري", "fr": "Raï moderne", "en": "Modern Rai"},
+     "bpm": [100, 124], "descriptor": "modern rai: club drums and 808 bass under the rai groove, autotuned hooks, "
+     "synth leads, accordion and darbouka accents"},
     {"id": "chaoui", "region": "algeria", "names": {"ar": "شاوي", "fr": "Chaoui", "en": "Chaoui"},
      "bpm": [110, 135], "descriptor": "Algerian chaoui: gasba flute, bendir, energetic 6/8 dance rhythm, "
      "Aurès mountain vocals"},

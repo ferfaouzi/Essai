@@ -44,7 +44,8 @@ private data class MNote(val step: Int, val len: Int, val degree: Int)
  */
 class Composer(private val spec: SongSpec) {
     private val rnd = Random(spec.seed)
-    private val style: StyleProfile = STYLES[spec.styles.firstOrNull { it in STYLES }] ?: STYLES.getValue("tunisian_pop")
+    // several styles: one fused profile (drums, chorus hits, harmony and pad of every style; see Fusion)
+    private val style: StyleProfile = Fusion.merge(spec.styles.filter { it in STYLES })
     private val secondary = spec.styles.drop(1).mapNotNull { STYLES[it] }
     private val tonality = resolveTonality(spec.key, style, spec.mood, rnd)
     private val scale = tonality.scale
@@ -102,7 +103,7 @@ class Composer(private val spec: SongSpec) {
     private fun progression(kind: String): IntArray {
         val arabic = style.arabic && style.harmony == Harmony.DRONE
         val options: List<IntArray> = when {
-            style.id == "blues" -> listOf(intArrayOf(0, 0, 0, 0, 3, 3, 0, 0, 4, 3, 0, 4))
+            style.id.substringBefore('+') == "blues" -> listOf(intArrayOf(0, 0, 0, 0, 3, 3, 0, 0, 4, 3, 0, 4))
             arabic -> if (kind == "chorus") listOf(intArrayOf(0, 6, 0, 0), intArrayOf(0, 3, 6, 0)) else listOf(intArrayOf(0, 0, 0, 0), intArrayOf(0, 0, 3, 0), intArrayOf(0, 6, 0, 0))
             harmonyScale.minorFeel -> if (kind == "chorus") listOf(intArrayOf(5, 6, 0, 0), intArrayOf(0, 5, 2, 6)) else listOf(intArrayOf(0, 5, 2, 6), intArrayOf(0, 3, 6, 2), intArrayOf(0, 0, 5, 6))
             else -> if (kind == "chorus") listOf(intArrayOf(0, 4, 5, 3), intArrayOf(3, 4, 0, 0)) else listOf(intArrayOf(0, 4, 5, 3), intArrayOf(0, 3, 4, 0), intArrayOf(5, 3, 0, 4))
