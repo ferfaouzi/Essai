@@ -19,17 +19,23 @@ import com.aimusicmaster.app.ui.remix.RemixScreen
 import com.aimusicmaster.app.ui.theme.Gold
 import com.aimusicmaster.app.ui.theme.Surface1
 
-/** The "AI Studio" tab: the AI Singer and the Remix studio side by side (nothing of the remix studio changes). */
+/** The "AI Studio" tab: the multitrack studio, the AI Singer and the Remix studio side by side. */
 @Composable
-fun StudioTabs() {
+fun StudioTabs(onOpenDaw: (String) -> Unit = {}) {
     var tab by rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize()) {
         TabRow(selectedTabIndex = tab, containerColor = Surface1, contentColor = Gold, modifier = Modifier.statusBarsPadding()) {
-            Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(tr("tab")) }, modifier = Modifier.testTag("tab_singer"))
-            Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(tr("tab_remix")) }, modifier = Modifier.testTag("tab_remix_studio"))
+            Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(com.aimusicmaster.app.ui.daw.tr("tab_multitrack")) },
+                modifier = Modifier.testTag("tab_multitrack"))
+            Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(tr("tab")) }, modifier = Modifier.testTag("tab_singer"))
+            Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text(tr("tab_remix")) }, modifier = Modifier.testTag("tab_remix_studio"))
         }
         Column(Modifier.consumeWindowInsets(WindowInsets.statusBars)) {
-            if (tab == 0) SingerScreen(onOpenRemix = { tab = 1 }) else RemixScreen()
+            when (tab) {
+                0 -> com.aimusicmaster.app.ui.daw.DawProjects(onOpen = onOpenDaw)
+                1 -> SingerScreen(onOpenRemix = { tab = 2 })
+                else -> RemixScreen()
+            }
         }
     }
 }

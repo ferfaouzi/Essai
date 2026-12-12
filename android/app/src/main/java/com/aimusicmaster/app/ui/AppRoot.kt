@@ -85,6 +85,8 @@ object Routes {
     const val SETTINGS = "settings"
     const val SONG = "song/{id}"
     fun song(id: String) = "song/$id"
+    const val DAW = "daw/{id}"
+    fun daw(id: String) = "daw/$id"
 }
 
 private data class Tab(val route: String, val label: Int, val icon: ImageVector)
@@ -132,7 +134,7 @@ fun AppRoot(player: PlayerConnection, openSongRequest: String?, onOpenSongHandle
     Scaffold(
         containerColor = Black,
         bottomBar = {
-            if (route != null && route != Routes.AUTH) {
+            if (route != null && route != Routes.AUTH && route != Routes.DAW) {
                 Column {
                     MiniPlayer(player)
                     if (route != Routes.SONG) BottomBar(nav, route)
@@ -163,7 +165,7 @@ fun AppRoot(player: PlayerConnection, openSongRequest: String?, onOpenSongHandle
                     RhythmScreen(tracker, onOpenSong = { nav.navigate(Routes.song(it)) })
                 }
                 composable(Routes.REMIX) {
-                    com.aimusicmaster.app.ui.singer.StudioTabs()
+                    com.aimusicmaster.app.ui.singer.StudioTabs(onOpenDaw = { id -> nav.navigate(Routes.daw(id)) })
                 }
                 composable(Routes.ASSISTANT) {
                     AssistantScreen(onGenerate = {
@@ -178,6 +180,9 @@ fun AppRoot(player: PlayerConnection, openSongRequest: String?, onOpenSongHandle
                 }
                 composable(Routes.SETTINGS) {
                     SettingsScreen(onLoggedOut = { player.stop() })
+                }
+                composable(Routes.DAW, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
+                    com.aimusicmaster.app.ui.daw.DawEditor(projectId = entry.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() })
                 }
                 composable(Routes.SONG, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
                     SongScreen(
