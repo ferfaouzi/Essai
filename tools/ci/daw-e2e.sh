@@ -8,7 +8,7 @@ adb logcat -c || true
   -Pandroid.testInstrumentationRunnerArguments.class=com.aimusicmaster.app.DawDeviceTest,com.aimusicmaster.app.MusicDeviceTest
 code=$?
 adb logcat -d > "$out/logcat-full.txt" || true
-grep -E "MusicTest|MusicPlayer|MusicScreen|DawTest|DawSession|DawPlayer|DawRecorder|DawStore|DawExport|AndroidRuntime|F/|lowmemorykiller|OutOfMemory|TestRunner" \
+grep -E "MusicUi|MusicTest|MusicPlayer|MusicScreen|DawTest|DawSession|DawPlayer|DawRecorder|DawStore|DawExport|AndroidRuntime|F/|lowmemorykiller|OutOfMemory|TestRunner" \
   "$out/logcat-full.txt" > "$out/logcat.txt" || true
 echo "----- studio / crash lines from logcat -----"; grep -vE "TestRunner: (started|finished)" "$out/logcat.txt" | tail -150
 # the test APK is uninstalled at the end (its own files go with it); the exports saved to Music / Movies stay

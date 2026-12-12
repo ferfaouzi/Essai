@@ -154,7 +154,7 @@ fun Pill(text: String, tag: String, selected: Boolean = false, enabled: Boolean 
         .clip(RoundedCornerShape(18.dp))
         .background(if (selected) Gold.copy(alpha = 0.25f) else Surface2)
         .border(1.dp, if (selected) Gold else Color(0x33FFFFFF), RoundedCornerShape(18.dp))
-        .clickable(enabled = enabled, onClick = onClick)
+        .clickable(enabled = enabled) { android.util.Log.d("MusicUi", "tap $tag"); onClick() }
         .padding(horizontal = 12.dp, vertical = 8.dp)
         .testTag(tag), contentAlignment = Alignment.Center) {
         Text(text, fontSize = 13.sp, color = if (!enabled) TextDim.copy(alpha = 0.5f) else if (selected) Gold else Color.White, maxLines = 1)

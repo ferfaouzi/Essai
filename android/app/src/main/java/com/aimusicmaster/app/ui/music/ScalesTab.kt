@@ -125,7 +125,7 @@ fun ScalesTab() {
                     val up = (0..sc.size).map { sc.pitch(it, 4) }
                     MusicPlayer.preview(MusicEditor.instrument, up + up.reversed().drop(1), stagger = 0.32f)
                 }
-                Pill(mt("edit_scale"), "edit_scale", selected = editing) { editing = !editing }
+                Pill(mt("edit_scale"), "edit_scale", selected = editing) { editing = !editing; android.util.Log.d("MusicUi", "editing=$editing") }
                 Pill(mt("use_for_melody"), "use_for_melody") {
                     MusicEditor.edit { Melody.changeScale(it, sc) }
                     MusicEditor.message = "melody_rescaled"
