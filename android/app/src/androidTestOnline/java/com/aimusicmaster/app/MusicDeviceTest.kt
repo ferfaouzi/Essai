@@ -10,6 +10,7 @@ import androidx.compose.ui.test.printToLog
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.aimusicmaster.app.daw.DawStore
@@ -56,6 +57,14 @@ class MusicDeviceTest {
         val degrees = listOf(0, 1, 2, 3, 4, 3, 2, 1, 2, 4, 5, 4, 2, 1, 0, 0)
         degrees.forEachIndexed { i, d -> s = Melody.add(s, MNote(start = i.toFloat(), length = 1f, pitch = rast.pitch(d, 4))) }
         return Melody.harmonize(s)
+    }
+
+    /** Scrolls the node into view when it is in a scrolling list (a tap off screen is lost), then taps it. */
+    private fun tap(tag: String) {
+        val n = compose.onNodeWithTag(tag)
+        try { n.performScrollTo() } catch (_: AssertionError) {}
+        n.performClick()
+        compose.waitForIdle()
     }
 
     @Test
@@ -138,74 +147,74 @@ class MusicDeviceTest {
         var opened: String? = null
         compose.setContent { AIMusicTheme { MusicScreen(onOpenDaw = { opened = it }) } }
         // Gammes: pick Hijaz, listen, edit (moves a note: becomes a custom scale), compare
-        compose.onNodeWithTag("family_maqam").performClick()
-        compose.onNodeWithTag("scale_Maqâm Hijaz").performClick()
+        tap("family_maqam")
+        tap("scale_Maqâm Hijaz")
         compose.waitForIdle()
         assertEquals("Maqâm Hijaz", MusicEditor.scale.name)
-        compose.onNodeWithTag("listen_scale").performClick()
-        compose.onNodeWithTag("edit_scale").performClick()
+        tap("listen_scale")
+        tap("edit_scale")
         compose.waitForIdle()
-        if (!MusicEditor.scaleEditing.value) { log("edit panel did not open on the first tap"); compose.onNodeWithTag("edit_scale").performClick(); compose.waitForIdle() }
+        if (!MusicEditor.scaleEditing.value) { log("edit panel did not open on the first tap"); tap("edit_scale"); compose.waitForIdle() }
         assertTrue("edit panel", MusicEditor.scaleEditing.value)
-        compose.onNodeWithTag("note_2").performClick()
+        tap("note_2")
         compose.waitForIdle()
         try {
             compose.waitUntil(5000) { compose.onAllNodes(hasTestTag("note_down_q")).fetchSemanticsNodes().isNotEmpty() }
         } catch (e: Throwable) { compose.onRoot().printToLog("MusicTest"); throw e }
-        compose.onNodeWithTag("note_down_q").performScrollTo().performClick()
+        tap("note_down_q")
         compose.waitForIdle()
         assertTrue(!MusicEditor.scale.builtIn && MusicEditor.scale.steps[2] == 3.5f)
         val custom = MusicEditor.scale
-        compose.onNodeWithTag("compare_pick").performScrollTo().performClick()
-        compose.onNodeWithTag("compare_Maqâm Rast").performClick()
-        compose.onNodeWithTag("compare_common").performScrollTo()
+        tap("compare_pick")
+        tap("compare_Maqâm Rast")
+        tap("compare_common")
         MusicStore.deleteScale(ctx, custom.id)
         compose.runOnIdle { MusicEditor.reloadScales(); MusicEditor.selectScale(MusicScale.BUILT_IN[0]) }
         // Clavier: press a key and a pad, record two notes
-        compose.onNodeWithTag("music_tab_keyboard").performClick()
-        compose.onNodeWithTag("kb_record").performClick()
-        compose.onNodeWithTag("piano_keyboard").performTouchInput { down(center); advanceEventTime(300); up() }
+        tap("music_tab_keyboard")
+        tap("kb_record")
+        compose.onNodeWithTag("piano_keyboard").performTouchInput { down(androidx.compose.ui.geometry.Offset(20.dp.toPx(), height * 0.85f)); advanceEventTime(300); up() }
         compose.onNodeWithTag("pad_2").performScrollTo().performTouchInput { down(center); advanceEventTime(300); up() }
         compose.waitForIdle()
-        compose.onNodeWithTag("kb_record").performClick()
+        tap("kb_record")
         compose.waitForIdle()
         assertTrue("recorded ${MusicEditor.seq.notes.size}", MusicEditor.seq.notes.size >= 2)
         // Piano roll: tap the grid to add notes, undo / redo, quantize, BPM
-        compose.onNodeWithTag("music_tab_roll").performClick()
+        tap("music_tab_roll")
         val before = MusicEditor.seq.notes.size
-        compose.onNodeWithTag("piano_roll").performTouchInput { click(androidx.compose.ui.geometry.Offset(1000f, 40f)) }
+        compose.onNodeWithTag("piano_roll").performTouchInput { click(androidx.compose.ui.geometry.Offset(72.dp.toPx() * 2.2f, 40f)) }
         compose.waitForIdle()
-        compose.onNodeWithTag("piano_roll").performTouchInput { click(androidx.compose.ui.geometry.Offset(1300f, 200f)) }
+        compose.onNodeWithTag("piano_roll").performTouchInput { click(androidx.compose.ui.geometry.Offset(72.dp.toPx() * 3.3f, 200f)) }
         compose.waitForIdle()
         assertTrue("notes ${MusicEditor.seq.notes.size} vs $before", MusicEditor.seq.notes.size >= before + 1)
         val n = MusicEditor.seq.notes.size
-        compose.onNodeWithTag("roll_undo").performClick(); compose.waitForIdle()
+        tap("roll_undo"); compose.waitForIdle()
         assertEquals(n - 1, MusicEditor.seq.notes.size)
-        compose.onNodeWithTag("roll_redo").performClick(); compose.waitForIdle()
+        tap("roll_redo"); compose.waitForIdle()
         assertEquals(n, MusicEditor.seq.notes.size)
-        compose.onNodeWithTag("roll_quantize").performScrollTo().performClick()
-        compose.onNodeWithTag("bpm_up").performScrollTo().performClick()
+        tap("roll_quantize")
+        tap("bpm_up")
         compose.waitForIdle()
         assertEquals(105f, MusicEditor.seq.bpm, 0f)
-        compose.onNodeWithTag("loop_play").performClick()
+        tap("loop_play")
         Thread.sleep(1500)
-        compose.onNodeWithTag("loop_play").performClick()
+        tap("loop_play")
         // Accords: harmonize, then Hijaz colour, back to the original
-        compose.onNodeWithTag("music_tab_chords").performClick()
-        compose.onNodeWithTag("chord_0").performClick()
-        compose.onNodeWithTag("harmonize").performScrollTo().performClick()
+        tap("music_tab_chords")
+        tap("chord_0")
+        tap("harmonize")
         compose.waitForIdle()
         assertTrue(MusicEditor.seq.notes.any { it.voice == 1 })
-        compose.onNodeWithTag("colour_oriental").performScrollTo().performClick()
+        tap("colour_oriental")
         compose.waitForIdle()
         assertEquals("Maqâm Hijaz", MusicEditor.seq.scale.name)
         // Mes créations: listed, back to the original, send to a new multitrack project
-        compose.onNodeWithTag("music_tab_creations").performClick()
+        tap("music_tab_creations")
         compose.waitUntil(5000) { compose.onAllNodes(hasTestTag("creation_Écran gammes")).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("creation_restore").performClick()
+        tap("creation_restore")
         compose.waitForIdle()
-        compose.onNodeWithTag("send_to_daw").performScrollTo().performClick()
-        compose.onNodeWithTag("send_new").performClick()
+        tap("send_to_daw")
+        tap("send_new")
         compose.waitUntil(60_000) { opened != null }
         val p = DawStore.load(ctx, opened!!)
         assertEquals(1, p.tracks.size)
