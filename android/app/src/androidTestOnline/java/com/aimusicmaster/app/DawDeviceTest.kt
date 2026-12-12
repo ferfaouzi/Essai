@@ -231,7 +231,7 @@ class DawDeviceTest {
         val id = p().id
         DawSession.close()
         val back = DawStore.load(ctx, id)
-        assertTrue(back.tracks.size >= 4)
+        assertTrue(back.tracks.size >= if (RemixStudio.available(ctx)) 4 else 2)
         assertTrue(Edit.unusedSources(back).isEmpty())
         log("project saved and reloaded: ${back.tracks.size} tracks, ${back.sources.size} sources")
     }
@@ -264,7 +264,7 @@ class DawDeviceTest {
         compose.onNodeWithTag("stop").performClick()
         compose.waitForIdle()
         assertEquals(0L, DawSession.position.value)
-        compose.onNodeWithTag("tool_add_track").performClick()
+        compose.onNodeWithTag("tool_add_track").performScrollTo().performClick()
         compose.waitForIdle()
         assertEquals(2, p().tracks.size)
         compose.onNodeWithTag("undo").performClick(); compose.waitForIdle()
