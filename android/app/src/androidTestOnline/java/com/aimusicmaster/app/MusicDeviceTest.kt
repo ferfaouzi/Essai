@@ -173,7 +173,7 @@ class MusicDeviceTest {
         // Clavier: press a key and a pad, record two notes
         tap("music_tab_keyboard")
         tap("kb_record")
-        compose.onNodeWithTag("piano_keyboard").performTouchInput { down(androidx.compose.ui.geometry.Offset(20.dp.toPx(), height * 0.85f)); advanceEventTime(300); up() }
+        compose.onNodeWithTag("piano_keyboard").performScrollTo().performTouchInput { down(androidx.compose.ui.geometry.Offset(20.dp.toPx(), height * 0.85f)); advanceEventTime(300); up() }
         compose.onNodeWithTag("pad_2").performScrollTo().performTouchInput { down(center); advanceEventTime(300); up() }
         compose.waitForIdle()
         tap("kb_record")
