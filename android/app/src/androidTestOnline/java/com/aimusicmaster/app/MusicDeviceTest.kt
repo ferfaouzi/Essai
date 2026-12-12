@@ -1,6 +1,7 @@
 package com.aimusicmaster.app
 
 import android.util.Log
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
