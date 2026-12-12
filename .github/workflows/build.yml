@@ -358,10 +358,12 @@ jobs:
         if: always()
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          ls daw-device/daw-export.* 2>/dev/null || exit 0
+          shopt -s nullglob
+          files=(daw-device/*.mp3 daw-device/*.wav daw-device/*.flac daw-device/*.m4a daw-device/*.mp4 daw-device/*.mid daw-device/daw-device-report.txt)
+          [ ${#files[@]} -gt 0 ] || exit 0
           gh release view daw-samples > /dev/null 2>&1 || gh release create daw-samples --prerelease --title "Multitrack studio samples" \
-            --notes "Exports made by the multitrack studio on the Android emulator (tools/ci/daw-e2e.sh)."
-          gh release upload daw-samples daw-device/daw-export.* daw-device/daw-device-report.txt --clobber
+            --notes "Exports made by the multitrack studio and the scale editor on the Android emulator (tools/ci/daw-e2e.sh)."
+          gh release upload daw-samples "${files[@]}" --clobber
       - uses: actions/upload-artifact@v4
         continue-on-error: true
         if: always()
