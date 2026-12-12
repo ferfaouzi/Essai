@@ -5,6 +5,8 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.printToLog
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
@@ -142,7 +144,12 @@ class MusicDeviceTest {
         assertEquals("Maqâm Hijaz", MusicEditor.scale.name)
         compose.onNodeWithTag("listen_scale").performClick()
         compose.onNodeWithTag("edit_scale").performClick()
+        compose.waitForIdle()
         compose.onNodeWithTag("note_2").performClick()
+        compose.waitForIdle()
+        try {
+            compose.waitUntil(5000) { compose.onAllNodes(hasTestTag("note_down_q")).fetchSemanticsNodes().isNotEmpty() }
+        } catch (e: Throwable) { compose.onRoot().printToLog("MusicTest"); throw e }
         compose.onNodeWithTag("note_down_q").performScrollTo().performClick()
         compose.waitForIdle()
         assertTrue(!MusicEditor.scale.builtIn && MusicEditor.scale.steps[2] == 3.5f)
