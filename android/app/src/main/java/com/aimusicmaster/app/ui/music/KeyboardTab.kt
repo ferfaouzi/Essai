@@ -54,6 +54,9 @@ import kotlin.math.max
 object KeyRecorder {
     private var t0 = 0L
     private val open = HashMap<Int, Pair<Float, Float>>()   // key -> (start beat, pitch)
+    /** Presses and releases seen while recording (shown by the device test when a note is missing). */
+    var presses = 0; private set
+    var releases = 0; private set
 
     fun start() { t0 = System.nanoTime(); open.clear(); MusicEditor.recording = true }
     fun stop() { MusicEditor.recording = false; open.clear() }
@@ -64,10 +67,11 @@ object KeyRecorder {
         else (System.nanoTime() - t0) / 1e9f * s.bpm / 60f
     }
 
-    fun down(key: Int, pitch: Float) { if (MusicEditor.recording) open[key] = nowBeat() to pitch }
+    fun down(key: Int, pitch: Float) { if (MusicEditor.recording) { presses++; open[key] = nowBeat() to pitch } }
 
     fun up(key: Int) {
         val (start, pitch) = open.remove(key) ?: return
+        releases++
         var end = nowBeat()
         if (end < start) end += MusicEditor.seq.lengthBeats    // the loop wrapped while the key was held
         val len = max(1f / 16, end - start)

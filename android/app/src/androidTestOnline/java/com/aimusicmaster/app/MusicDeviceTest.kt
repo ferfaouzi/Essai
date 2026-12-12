@@ -180,7 +180,9 @@ class MusicDeviceTest {
         compose.waitForIdle()
         tap("kb_record")
         compose.waitForIdle()
-        assertTrue("recorded ${MusicEditor.seq.notes.size}", MusicEditor.seq.notes.size >= 2)
+        val dm = ctx.resources.displayMetrics
+        assertTrue("recorded ${MusicEditor.seq.notes.size}, presses ${com.aimusicmaster.app.ui.music.KeyRecorder.presses}, releases ${com.aimusicmaster.app.ui.music.KeyRecorder.releases}, screen ${dm.widthPixels}x${dm.heightPixels} @${dm.density}",
+            MusicEditor.seq.notes.size >= 2)
         log("keyboard + pads recording: ${MusicEditor.seq.notes.size} notes")
         // Piano roll: tap the grid to add notes, undo / redo, quantize, BPM
         tap("music_tab_roll")
