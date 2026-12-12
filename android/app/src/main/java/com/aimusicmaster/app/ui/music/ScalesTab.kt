@@ -69,7 +69,7 @@ fun ScalesTab() {
     val sc = MusicEditor.scale
     val families = listOf("all", "western", "modes", "maqam", "maghreb", "custom")
     var family by remember { mutableStateOf("all") }
-    var editing by remember { mutableStateOf(false) }
+    var editing by MusicEditor.scaleEditing
     var selNote by remember { mutableStateOf(-1) }
     var selInterval by remember { mutableStateOf(-1) }
     var adding by remember { mutableStateOf(false) }

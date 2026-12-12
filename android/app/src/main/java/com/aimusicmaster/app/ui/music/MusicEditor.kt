@@ -34,6 +34,8 @@ object MusicEditor {
     /** Grid of the piano roll in beats. */
     var grid by mutableStateOf(0.25f)
     var tab by mutableStateOf(0)
+    /** The scale editor's edit panel is open (kept when switching tabs). */
+    val scaleEditing = mutableStateOf(false)
 
     private val undo = ArrayDeque<Sequence>()
     private val redo = ArrayDeque<Sequence>()

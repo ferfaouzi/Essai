@@ -145,6 +145,8 @@ class MusicDeviceTest {
         compose.onNodeWithTag("listen_scale").performClick()
         compose.onNodeWithTag("edit_scale").performClick()
         compose.waitForIdle()
+        if (!MusicEditor.scaleEditing.value) { log("edit panel did not open on the first tap"); compose.onNodeWithTag("edit_scale").performClick(); compose.waitForIdle() }
+        assertTrue("edit panel", MusicEditor.scaleEditing.value)
         compose.onNodeWithTag("note_2").performClick()
         compose.waitForIdle()
         try {
