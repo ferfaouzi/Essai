@@ -174,11 +174,14 @@ class MusicDeviceTest {
         tap("music_tab_keyboard")
         tap("kb_record")
         compose.onNodeWithTag("piano_keyboard").performScrollTo().performTouchInput { down(androidx.compose.ui.geometry.Offset(20.dp.toPx(), height * 0.85f)); advanceEventTime(300); up() }
+        compose.onNodeWithTag("pad_0").performScrollTo().performTouchInput { down(center); advanceEventTime(300); up() }
+        compose.waitForIdle()
         compose.onNodeWithTag("pad_2").performScrollTo().performTouchInput { down(center); advanceEventTime(300); up() }
         compose.waitForIdle()
         tap("kb_record")
         compose.waitForIdle()
         assertTrue("recorded ${MusicEditor.seq.notes.size}", MusicEditor.seq.notes.size >= 2)
+        log("keyboard + pads recording: ${MusicEditor.seq.notes.size} notes")
         // Piano roll: tap the grid to add notes, undo / redo, quantize, BPM
         tap("music_tab_roll")
         val before = MusicEditor.seq.notes.size
