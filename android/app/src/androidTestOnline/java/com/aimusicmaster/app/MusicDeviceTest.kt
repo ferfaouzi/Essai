@@ -173,10 +173,19 @@ class MusicDeviceTest {
         // Clavier: press a key and a pad, record two notes
         tap("music_tab_keyboard")
         tap("kb_record")
+        val kr = com.aimusicmaster.app.ui.music.KeyRecorder
+        fun press(tag: String) {
+            compose.onNodeWithTag(tag).performScrollTo()
+            compose.waitForIdle()
+            compose.onNodeWithTag(tag).performTouchInput { down(center); advanceEventTime(300); up() }
+            compose.waitForIdle()
+        }
+        val p0 = kr.presses
+        press("pad_0")
+        assertEquals("pad_0 press", p0 + 1, kr.presses)
+        press("pad_2")
+        assertEquals("pad_2 press", p0 + 2, kr.presses)
         compose.onNodeWithTag("piano_keyboard").performScrollTo().performTouchInput { down(androidx.compose.ui.geometry.Offset(20.dp.toPx(), height * 0.85f)); advanceEventTime(300); up() }
-        compose.onNodeWithTag("pad_0").performScrollTo().performTouchInput { down(center); advanceEventTime(300); up() }
-        compose.waitForIdle()
-        compose.onNodeWithTag("pad_2").performScrollTo().performTouchInput { down(center); advanceEventTime(300); up() }
         compose.waitForIdle()
         tap("kb_record")
         compose.waitForIdle()
